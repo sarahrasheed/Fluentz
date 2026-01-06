@@ -2,6 +2,9 @@ from pydantic import BaseModel, EmailStr, Field
 from typing import Literal, Optional
 from datetime import date
 from typing import List
+from typing import Literal
+from pydantic import BaseModel
+
 
 class RegisterIn(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
@@ -28,6 +31,10 @@ class LoginOut(BaseModel):
     token_type: str = "bearer"
     onboarding_status: Literal["registered","verified","assessed","profile_completed"]
     role: Literal["learner","admin"]
+    user_id: int  
+
+class MatchingRequest(BaseModel):
+    user_id: int 
 
 class SubmitAssessmentIn(BaseModel):
     language_id: int
@@ -46,3 +53,15 @@ class CompleteProfileIn(BaseModel):
     target_language_ids: List[int]
 
     interest_ids: List[int] = []
+
+class AiAssessmentStartIn(BaseModel):
+    user_id: int
+    language_id: int
+
+class AiAssessmentAnswerIn(BaseModel):
+    session_id: int
+    choice: Literal["A","B","C","D"]
+
+class AiAssessmentWritingIn(BaseModel):
+    session_id: int
+    text: str
