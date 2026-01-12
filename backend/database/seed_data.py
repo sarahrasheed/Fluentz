@@ -1,6 +1,6 @@
 from sqlalchemy import select
-from app.db import SessionLocal
-from app import models
+from backend.app.db import SessionLocal
+from backend.app import models
 
 LANGUAGES = [
     # code, name

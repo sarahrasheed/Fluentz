@@ -17,3 +17,7 @@ mobile/pubspec.lock
 .vscode/
 .idea/
 .DS_Store
+
+
+backend/venv/
+backend/app/venv/

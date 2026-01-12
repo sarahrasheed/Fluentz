@@ -1,5 +1,7 @@
 from sqlalchemy import text
-from app.db import engine
+from backend.app.db import engine
+import logging
+
 
 with engine.connect() as conn:
     print("✅ Connected to DB")

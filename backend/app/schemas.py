@@ -31,7 +31,8 @@ class LoginOut(BaseModel):
     token_type: str = "bearer"
     onboarding_status: Literal["registered","verified","assessed","profile_completed"]
     role: Literal["learner","admin"]
-    user_id: int  
+    user_id: int
+    login_name: str
 
 class MatchingRequest(BaseModel):
     user_id: int 

@@ -4,6 +4,12 @@ from sqlalchemy import select, desc
 from datetime import datetime, timedelta
 import json
 from .matching_service import get_recommendations
+from .connection import router as connection_router
+from .ws import router as ws_router
+
+
+
+
 
 # NEW for stateless assessment
 import os
@@ -43,6 +49,9 @@ from .ai_test import make_mcq, make_writing_prompt, grade_writing
 
 
 app = FastAPI(title="Fluentz API")
+
+app.include_router(connection_router)
+app.include_router(ws_router)
 
 OTP_EXPIRE_MINUTES = 10
 OTP_ATTEMPTS = 5
@@ -184,11 +193,14 @@ def login(payload: LoginIn, db: Session = Depends(get_db)):
         raise HTTPException(status_code=403, detail="Email not verified")
 
     token = create_access_token(int(user.id), user.role)
+    print(user.full_name)
     return {
         "access_token": token,
         "role": user.role,
         "onboarding_status": user.onboarding_status,
-        "user_id": int(user.id),   
+        "user_id": int(user.id),
+        "login_name": user.full_name,
+
     }
 
 from pydantic import BaseModel

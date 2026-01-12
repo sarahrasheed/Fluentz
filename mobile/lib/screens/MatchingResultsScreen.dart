@@ -1,14 +1,29 @@
+import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-
+import 'incoming_requests_screen.dart';
+import '../services/connection_service.dart';
 import '../theme/fluentz_colors.dart';
 import '../widgets/auth_feedback.dart';
+import 'chat.dart';
+import 'fluentz_bottom_nav.dart';
+
+class NotificationItem {
+  final String type;
+  final Map<String, dynamic> data;
+  NotificationItem({required this.type, required this.data});
+}
 
 class MatchingResultsScreen extends StatefulWidget {
-  const MatchingResultsScreen({super.key, required this.userId});
-  final int userId;
+  final String userId;
+  final String userName;
+
+  const MatchingResultsScreen({
+    super.key,
+    required this.userId,
+    required this.userName,
+  });
 
   @override
   State<MatchingResultsScreen> createState() => _MatchingResultsScreenState();
@@ -16,54 +31,82 @@ class MatchingResultsScreen extends StatefulWidget {
 
 class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
   static const int _backendPort = 8000;
+  final String httpBase = "http://10.0.2.2:$_backendPort";
 
   bool _loading = true;
   List<Map<String, dynamic>> _matches = [];
 
-  String _baseUrl() {
-    if (kIsWeb) return "http://127.0.0.1:$_backendPort";
-    return "http://10.0.2.2:$_backendPort";
-  }
+  late ConnectionService _connectionService;
 
-  String _extractDetail(String body,
-      {String fallback = "Something went wrong"}) {
-    try {
-      final decoded = jsonDecode(body);
-      if (decoded is Map && decoded["detail"] != null)
-        return decoded["detail"].toString();
-      if (decoded is Map && decoded["message"] != null)
-        return decoded["message"].toString();
-    } catch (_) {}
-    return fallback;
-  }
+  final List<NotificationItem> _notifications = [];
+
+  late final String connectedUserId;
+  late final String nameSender;
 
   @override
   void initState() {
     super.initState();
+
+    connectedUserId = widget.userId.trim().toLowerCase();
+    nameSender = widget.userName.trim();
+
+    _connectionService = ConnectionService(
+      userId: connectedUserId,
+      userName: nameSender,
+    );
+
+    // ===== Incoming Request =====
+    _connectionService.onIncomingRequest = (payload) {
+      final sender = payload['sender_name'] ?? payload['sender_id'];
+      _showSnack("Incoming request from $sender");
+
+      setState(() {
+        _notifications.insert(
+          0,
+          NotificationItem(type: "incoming_request", data: payload),
+        );
+      });
+    };
+
+    // ===== Accept =====
+    _connectionService.onConnectionAccepted = (payload) {
+      final acceptedId = payload["sender_id"].toString();
+      final acceptedName = payload["sender_name"] ?? "";
+
+      _showSnack("You are now connected with $acceptedName");
+
+      setState(() {
+        _matches.removeWhere((m) => m["id"].toString() == acceptedId);
+      });
+    };
+
     _loadMatches();
   }
 
+  @override
+  void dispose() {
+    _connectionService.dispose();
+    super.dispose();
+  }
+
+  // ================= Matching =================
+
   Future<void> _loadMatches() async {
     setState(() => _loading = true);
-
     try {
-      final url = Uri.parse("${_baseUrl()}/matching/recommend");
       final res = await http.post(
-        url,
+        Uri.parse("$httpBase/matching/recommend"),
         headers: const {"Content-Type": "application/json"},
-        body: jsonEncode({"user_id": widget.userId}),
+        body: jsonEncode({"user_id": connectedUserId}),
       );
 
-      if (!mounted) return;
-
       if (res.statusCode != 200) {
-        showAuthError(context,
-            _extractDetail(res.body, fallback: "Failed to load matches"));
+        showAuthError(context, "Failed to load matches");
         setState(() => _loading = false);
         return;
       }
 
-      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      final data = jsonDecode(res.body);
       final list = (data["recommended_matches"] as List?) ?? [];
 
       _matches = list
@@ -74,11 +117,18 @@ class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
 
       setState(() => _loading = false);
     } catch (_) {
-      if (!mounted) return;
       setState(() => _loading = false);
-      showAuthError(
-          context, "Cannot reach server. Make sure backend is running.");
+      showAuthError(context, "Cannot reach server");
     }
+  }
+
+  // ================= UI =================
+
+  void _showSnack(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..removeCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(msg)));
   }
 
   @override
@@ -87,79 +137,117 @@ class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
       backgroundColor: FluentzColors.lightYellow,
       appBar: AppBar(
         backgroundColor: FluentzColors.lightYellow,
-        elevation: 0,
         foregroundColor: FluentzColors.navy,
-        title: const Text("Your Matches",
-            style: TextStyle(fontWeight: FontWeight.w900)),
+        elevation: 0,
+        title: const Text("Your Matches", style: TextStyle(fontWeight: FontWeight.w900)),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loading ? null : _loadMatches,
-          )
+          IconButton(icon: const Icon(Icons.refresh), onPressed: _loadMatches),
         ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : _matches.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Text(
-                      "No matches found.\n\n(Usually this means: no users satisfy the language condition yet.)",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                          color: FluentzColors.navy.withOpacity(0.75),
-                          fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _matches.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (_, i) => _MatchCard(m: _matches[i]),
+          : ListView.separated(
+        padding: const EdgeInsets.all(16),
+        itemCount: _matches.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        itemBuilder: (_, i) {
+          final m = _matches[i];
+          return _MatchCard(
+            m: m,
+            onConnect: (rid, rname, lang) {
+              return _connectionService.sendConnectionRequest(
+                receiverId: rid,
+                receiverName: rname,
+                targetLanguage: lang,
+              );
+            },
+          );
+        },
+      ),
+      bottomNavigationBar: FluentzBottomNav(
+        currentIndex: 0,
+        onTap: (i) {
+          if (i == 0) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => IncomingRequestsScreen(
+                  userId: connectedUserId,
+                  userName: widget.userName.trim(),
                 ),
+              ),
+            );
+          } else if (i == 1) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ChatScreen(currentUserId: connectedUserId,),
+              ),
+            );
+          }
+        },
+      ),
     );
   }
 }
 
-class _MatchCard extends StatelessWidget {
-  const _MatchCard({required this.m});
+// ================= Match Card =================
+
+class _MatchCard extends StatefulWidget {
   final Map<String, dynamic> m;
+  final Future<void> Function(String id, String name, String lang) onConnect;
+
+  const _MatchCard({required this.m, required this.onConnect});
+
+  @override
+  State<_MatchCard> createState() => _MatchCardState();
+}
+
+class _MatchCardState extends State<_MatchCard> {
+  bool _loading = false;
+  bool _sent = false;
 
   @override
   Widget build(BuildContext context) {
-    final name = (m["name"] ?? "Unknown").toString();
-    final age = (m["age"] ?? "unknown").toString();
-    final score = (m["score"] ?? 0).toString();
-    final interests =
-        (m["interests"] is List) ? (m["interests"] as List).join(", ") : "";
+    final name = widget.m["name"] ?? "Unknown";
+    final age = widget.m["age"] ?? "—";
+    final score = widget.m["score"] ?? "0";
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: FluentzColors.navy.withOpacity(0.10)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(name,
-              style: const TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 16,
-                  color: FluentzColors.navy)),
-          const SizedBox(height: 6),
-          Text("Age: $age",
-              style: TextStyle(color: FluentzColors.navy.withOpacity(0.75))),
-          Text("Score: $score",
-              style: TextStyle(color: FluentzColors.navy.withOpacity(0.75))),
-          if (interests.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text("Interests: $interests",
-                style: TextStyle(color: FluentzColors.navy.withOpacity(0.8))),
-          ],
+          Row(
+            children: [
+              Expanded(
+                child: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
+              ),
+              ElevatedButton(
+                onPressed: _loading || _sent
+                    ? null
+                    : () async {
+                  setState(() => _loading = true);
+                  await widget.onConnect(
+                    widget.m["id"].toString(),
+                    widget.m["name"],
+                    widget.m["target_language"] ?? "english",
+                  );
+                  setState(() {
+                    _loading = false;
+                    _sent = true;
+                  });
+                },
+                child: Text(_sent ? "Requested" : "Connect"),
+              ),
+            ],
+          ),
+          Text("Age: $age"),
+          Text("Score: $score"),
         ],
       ),
     );

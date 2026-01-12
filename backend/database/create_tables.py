@@ -1,5 +1,5 @@
-from app.db import engine
-from app.models import Base  # wherever your SQLAlchemy Base is defined
+from backend.app.db import engine
+from backend.app.models import Base  # wherever your SQLAlchemy Base is defined
 
 def main():
     Base.metadata.create_all(bind=engine)

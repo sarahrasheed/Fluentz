@@ -1,3 +1,4 @@
+from pydantic import BaseModel
 from sqlalchemy import (
     Column, String, BigInteger, Boolean, Date, Enum, ForeignKey,
     SmallInteger, Integer, DateTime, TIMESTAMP, text
@@ -99,3 +100,11 @@ class UserInterest(Base):
 
     user_id = Column(BigInteger, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     interest_id = Column(Integer, ForeignKey("interests.id", ondelete="RESTRICT"), primary_key=True)
+
+class ConnectionRequestIn(BaseModel):
+    sender_id: str
+    receiver_id: str
+
+class ConnectionResponseIn(BaseModel):
+    request_id: str
+    action: str  # accept / reject

@@ -1,7 +1,8 @@
 import os, json
 from openai import OpenAI
 
-client = OpenAI()
+client = OpenAI(api_key="REMOVED_OPENAI_KEY")
+
 MODEL = os.getenv("ASSESSMENT_MODEL", "gpt-5.2")
 
 def make_mcq(language_name: str, target_cefr: str) -> dict:
