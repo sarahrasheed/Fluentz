@@ -33,12 +33,13 @@ class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
   static const int _backendPort = 8000;
   final String httpBase = "http://10.0.2.2:$_backendPort";
 
+  late Set<String> _connectedIds;
+  late Set<String> _pendingIds;
+
   bool _loading = true;
   List<Map<String, dynamic>> _matches = [];
 
   late ConnectionService _connectionService;
-
-  final List<NotificationItem> _notifications = [];
 
   late final String connectedUserId;
   late final String nameSender;
@@ -46,6 +47,9 @@ class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
   @override
   void initState() {
     super.initState();
+
+    _connectedIds = <String>{};
+    _pendingIds = <String>{};
 
     connectedUserId = widget.userId.trim().toLowerCase();
     nameSender = widget.userName.trim();
@@ -55,32 +59,33 @@ class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
       userName: nameSender,
     );
 
-    // ===== Incoming Request =====
     _connectionService.onIncomingRequest = (payload) {
       final sender = payload['sender_name'] ?? payload['sender_id'];
       _showSnack("Incoming request from $sender");
-
-      setState(() {
-        _notifications.insert(
-          0,
-          NotificationItem(type: "incoming_request", data: payload),
-        );
-      });
     };
 
-    // ===== Accept =====
     _connectionService.onConnectionAccepted = (payload) {
-      final acceptedId = payload["sender_id"].toString();
-      final acceptedName = payload["sender_name"] ?? "";
+      final otherId = payload["other_user_id"].toString();
+      final otherName = payload["other_user_name"] ?? "";
 
-      _showSnack("You are now connected with $acceptedName");
+      _showSnack("You are now connected with $otherName");
 
       setState(() {
-        _matches.removeWhere((m) => m["id"].toString() == acceptedId);
+        _matches.removeWhere((m) => m["id"].toString() == otherId);
+        print(_matches);
+        _connectedIds.add(otherId);
+        _pendingIds.remove(otherId);
       });
     };
 
     _loadMatches();
+  }
+
+  void _showSnack(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..removeCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(msg)));
   }
 
   @override
@@ -113,7 +118,17 @@ class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
           .whereType<Map>()
           .map((e) => e.map((k, v) => MapEntry(k.toString(), v)))
           .cast<Map<String, dynamic>>()
+          .where((m) {
+        final id = m["id"].toString();
+
+        return id != connectedUserId &&        // ما يطلع المستخدم نفسه
+            !_connectedIds.contains(id) && // ما يطلع Connected
+            !_pendingIds.contains(id);     // ما يطلع Pending
+      })
           .toList();
+
+
+      print(_matches);
 
       setState(() => _loading = false);
     } catch (_) {
@@ -122,14 +137,8 @@ class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
     }
   }
 
-  // ================= UI =================
 
-  void _showSnack(String msg) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..removeCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(msg)));
-  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -154,13 +163,18 @@ class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
           final m = _matches[i];
           return _MatchCard(
             m: m,
-            onConnect: (rid, rname, lang) {
-              return _connectionService.sendConnectionRequest(
-                receiverId: rid,
-                receiverName: rname,
-                targetLanguage: lang,
-              );
-            },
+              onConnect: (rid, rname, lang) async {
+                await _connectionService.sendConnectionRequest(
+                  receiverId: rid,
+                  receiverName: rname,
+                  targetLanguage: lang,
+                );
+
+                setState(() {
+                  _matches.removeWhere((m) => m["id"].toString() == rid);
+                  _pendingIds.add(rid);
+                });
+              },
           );
         },
       ),

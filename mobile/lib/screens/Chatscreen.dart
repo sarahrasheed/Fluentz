@@ -35,7 +35,7 @@ class _ChatScreenState extends State<ChatDetailScreen> with TickerProviderStateM
   late IOWebSocketChannel channel;
   StreamSubscription? _sub;
 
- // final AudioPlayer _audioPlayer = AudioPlayer();
+  // final AudioPlayer _audioPlayer = AudioPlayer();
   late List<Map<String, dynamic>> messages;
 
   // ===== Colors =====
@@ -222,7 +222,7 @@ class _ChatScreenState extends State<ChatDetailScreen> with TickerProviderStateM
     final dir = await getTemporaryDirectory();
     final file = File("${dir.path}/tts.mp3");
     await file.writeAsBytes(bytes);
-   // await _audioPlayer.play(DeviceFileSource(file.path));
+    // await _audioPlayer.play(DeviceFileSource(file.path));
   }
 
   Color errorColor(dynamic type) {
@@ -265,9 +265,9 @@ class _ChatScreenState extends State<ChatDetailScreen> with TickerProviderStateM
           err = Map<String, dynamic>.from(e);
           break;
 
-  }
+        }
 
-  }
+      }
       if (err != null) {
         spans.add(
           TextSpan(

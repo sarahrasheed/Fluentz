@@ -175,28 +175,27 @@ async def respond(req: ConnectionResponseIn):
             "created_at": datetime.utcnow()
         })
 
-        # 2️⃣ تحديث حالة الطلب
         await db["connection_requests"].update_one(
             {"_id": ObjectId(req.request_id)},
             {"$set": {"status": "accepted"}}
         )
 
-
         await safe_send(sender_id, {
             "type": "connection_accepted",
-            "sender_id": receiver_id,
-            "sender_name": conn_req.get("receiver_name", "")
+            "other_user_id": receiver_id,
+            "other_user_name": conn_req.get("receiver_name", "")
         })
 
         await safe_send(receiver_id, {
             "type": "connection_accepted",
-            "sender_id": sender_id,
-            "sender_name": conn_req.get("sender_name", "")
+            "other_user_id": sender_id,
+            "other_user_name": conn_req.get("sender_name", "")
         })
 
         return {"msg": "accepted"}
 
-    # ❌ رفض
+        return {"msg": "accepted"}
+
     await db["connection_requests"].update_one(
         {"_id": ObjectId(req.request_id)},
         {"$set": {"status": "rejected"}}
@@ -207,9 +206,7 @@ async def respond(req: ConnectionResponseIn):
 
 
 
-# =========================================================
-# GET CONNECTIONS
-# =========================================================
+
 
 @router.get("/connections/{user_id}")
 async def get_connections(user_id: str):
