@@ -1,274 +1,480 @@
-import asyncio
-import base64
 import json
 from datetime import datetime
-from io import BytesIO
-from typing import Dict
-from .chat_service import detect_language
-import httpx
-from gtts import gTTS
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from bson import ObjectId
-
-from .chat_service import save_message, correct_message
+from fastapi import WebSocket, WebSocketDisconnect, APIRouter
 from .mongo import db
+from .utlis import to_object_id
+from .chat_service import save_message, precheck_message, review_explanation
+from .progress_service import add_xp, add_fix
 
 router = APIRouter()
+connections = {}
 
-# ================= CONNECTIONS =================
-# الآن نسمح لكل مستخدم بأن يكون له socket واحد فقط (key هو user_id)
-connections: Dict[str, WebSocket] = {}
-
-# ================= HELPERS =================
-def to_object_id(id_str: str):
-    try:
-        return ObjectId(id_str)
-    except Exception:
-        return id_str
-
-async def safe_send(user_id: str, payload: dict):
-    ws = connections.get(user_id.lower())
+async def safe_send(uid, data):
+    ws = connections.get(uid)
     if ws:
-        try:
-            await ws.send_text(json.dumps(payload))
-        except Exception:
-            connections.pop(user_id.lower(), None)
+        await ws.send_text(json.dumps(data))
 
-def conversation_id_for(a: str, b: str) -> str:
-    try:
-        return "_".join(sorted([a.lower(), b.lower()]))
-    except Exception:
-        return f"{a}_{b}"
+def build_message_payload(saved: dict):
+    payload = {
+        "action": "message_with_errors",
+        "payload": {
+            "_id": str(saved["_id"]),
+            "sender_id": saved["sender_id"],
+            "receiver_id": saved["receiver_id"],
+            "text": saved["original_message"],
+            "errors": {
+                "grammar": saved.get("grammar_errors", []),
+                "spelling": saved.get("spelling_errors", []),
+                "punctuation": saved.get("punctuation_errors", []),
+                "word_choice": saved.get("word_choice_errors", []),
+            },
+            "language": saved.get("language"),
+            "language_name": saved.get("language_name"),
+            "primary_rule_type": saved.get("primary_rule_type"),
+            "sender_hints_left": saved.get("sender_hints_left", 2),
+            "learning_state": saved.get("learning_state", "locked"),
+            "is_corrected": saved.get("is_corrected", False),
+            "created_at": saved.get("created_at") or datetime.utcnow().isoformat(),
+        }
+    }
 
-async def translate_message(text: str, target="ar"):
-    url = (
-        "https://translate.googleapis.com/translate_a/single"
-        f"?client=gtx&sl=auto&tl={target}&dt=t&q={text}"
-    )
-    async with httpx.AsyncClient() as client:
-        res = await client.get(url)
-        data = res.json()
-        return data[0][0][0]
+    if "message_type" in saved:
+        payload["payload"]["message_type"] = saved["message_type"]
+    if "retry_of" in saved:
+        payload["payload"]["retry_of"] = saved["retry_of"]
+    if "retry_by" in saved:
+        payload["payload"]["retry_by"] = saved["retry_by"]
+    if "explanation" in saved:
+        payload["payload"]["explanation"] = saved["explanation"]
+    if "explanation_ai_review" in saved:
+        payload["payload"]["explanation_ai_review"] = saved["explanation_ai_review"]
 
-async def tts_message(text: str, lang="en"):
-    def generate():
-        mp3_fp = BytesIO()
-        gTTS(text=text, lang=lang).write_to_fp(mp3_fp)
-        mp3_fp.seek(0)
-        return base64.b64encode(mp3_fp.read()).decode()
-    return await asyncio.to_thread(generate)
+    return payload
 
-# ================= WEBSOCKET =================
 @router.websocket("/ws")
-async def websocket_endpoint(ws: WebSocket):
+async def websocket(ws: WebSocket):
     await ws.accept()
-
     user_id = ws.query_params.get("user_id")
-    if not user_id:
-        await ws.close()
-        return
-
-    user_key = user_id.lower()
-    connections[user_key] = ws
-    print(f"[WS CONNECTED] {user_key}")
+    connections[user_id] = ws
 
     try:
         while True:
             raw = await ws.receive_text()
-            try:
-                data = json.loads(raw)
-            except Exception:
+            data = json.loads(raw)
+
+            action = data.get("action")
+            payload = data.get("payload", {})
+
+
+            if action == "precheck_message":
+                pre = await precheck_message(payload)
+
+                await safe_send(payload["sender_id"], {
+                    "action": "precheck_result",
+                    "payload": {
+                        "text": pre["text"],
+                        "total_errors": pre["total_errors"],
+                        "status": pre["status"],
+                        "sender_attempts_left": 2,
+                        "language": pre["language"],
+                        "errors": pre["errors"],
+                        "corrected": pre["corrected"],
+                    }
+                })
+
+                prog = await add_xp(payload["sender_id"], xp_add=1, inc_fields={"total_checks": 1})
+                await safe_send(payload["sender_id"], {"action": "progress_update", "payload": prog})
                 continue
 
-            action = (data.get("action") or "").strip()
-            payload = data.get("payload") or {}
 
-            if action == "send_message":
-                receiver = payload.get("receiver_id")
-                temp_id = payload.get("temp_id")
-                text = payload.get("text", "")
+            if action == "sender_fix_attempt":
+                attempts_left = int(payload.get("attempts_left", 2))
+                attempts_left = max(0, attempts_left - 1)
 
-                # 🔥 اكتشاف لغة النص
-                detected_language = await detect_language(text)
+                pre = await precheck_message(payload)
 
-                # 🔥 خزّن الرسالة مع اللغة
-                payload["language"] = detected_language
+                await safe_send(payload["sender_id"], {
+                    "action": "sender_fix_result",
+                    "payload": {
+                        "text": pre["text"],
+                        "total_errors": pre["total_errors"],
+                        "status": pre["status"],
+                        "sender_attempts_left": attempts_left,
+                        "language": pre["language"],
+                        "errors": pre["errors"],
+                        "corrected": pre["corrected"],
+                    }
+                })
 
-                saved_message = await save_message(payload)
-
-                response_payload = {
-                    "message_id": str(saved_message["_id"]),
-                    "sender_id": user_id,
-                    "receiver_id": receiver,
-                    "message": saved_message["original_message"],
-                    "corrected": saved_message["corrected_message"],
-
-                    "errors": {
-                        "grammar": saved_message.get("grammar_errors", []),
-                        "spelling": saved_message.get("spelling_errors", []),
-                        "punctuation": saved_message.get("punctuation_errors", []),
-                        "word_choice": saved_message.get("word_choice_errors", []),
-                    },
-
-                    "learning_state": "locked",
-                    "language": detected_language,
-                    "created_at": saved_message.get("created_at"),
-                    "temp_id": temp_id,
-                }
-
-                for uid in [receiver, user_id]:
-                    await safe_send(uid, {
-                        "action": "message_with_errors",
-                        "payload": response_payload
-                    })
+                if pre["status"] == "clean":
+                    prog = await add_fix(payload["sender_id"], kind="self", fixed_types=[])
+                    await safe_send(payload["sender_id"], {"action": "progress_update", "payload": prog})
 
                 continue
 
-            if action == "correction_attempt":
-                msg_id = payload.get("message_id")
-                attempt = payload.get("text", "")
 
-                message = await db["chat"].find_one({"_id": to_object_id(msg_id)})
-                if not message:
+            if action == "send_anyway":
+                saved = await save_message(payload)
+                response = build_message_payload(saved)
+
+                await safe_send(saved["sender_id"], response)
+                await safe_send(saved["receiver_id"], response)
+                continue
+
+
+            if action == "sender_request_hint":
+                msg = await db["chat"].find_one({"_id": to_object_id(payload["message_id"])})
+                if not msg or msg.get("sender_hints_left", 0) <= 0:
                     continue
 
-                sender_id = message["sender_id"]
-                receiver_id = message["receiver_id"]
+                def strip(errs):
+                    return [{
+                        "word": e.get("word", ""),
+                        "type": e.get("type", ""),
+                        "message": e.get("message", "")
+                    } for e in (errs or [])]
+
+                hint = {
+                    "grammar": strip(msg.get("grammar_errors")),
+                    "spelling": strip(msg.get("spelling_errors")),
+                    "punctuation": strip(msg.get("punctuation_errors")),
+                    "word_choice": strip(msg.get("word_choice_errors")),
+                }
+
+                await db["chat"].update_one(
+                    {"_id": msg["_id"]},
+                    {"$inc": {"sender_hints_left": -1}}
+                )
+
+                await safe_send(msg["sender_id"], {
+                    "action": "sender_hint",
+                    "payload": {
+                        "message_id": payload["message_id"],
+                        "errors": hint,
+                        "sender_hints_left": int(msg.get("sender_hints_left", 0)) - 1
+                    }
+                })
+                continue
 
 
-                language = message.get("language", "English")
+            if action == "receiver_fix_attempt":
+                msg = await db["chat"].find_one({"_id": to_object_id(payload["message_id"])})
+                if not msg:
+                    continue
 
-                ai = await correct_message(attempt, target_language=language)
+                attempt_text = (payload.get("text") or "").strip()
+                if not attempt_text:
+                    await safe_send(msg["receiver_id"], {
+                        "action": "receiver_fix_result",
+                        "payload": {"status": "wrong", "reason": "Empty correction."}
+                    })
+                    continue
 
-                if ai.get("status") != "correct":
-                    await safe_send(receiver_id, {
-                        "action": "correction_result",
+                analysis = await precheck_message({
+                    "text": attempt_text,
+                    "sender_id": msg["receiver_id"],
+                    "receiver_id": msg["sender_id"]
+                })
+
+                if analysis["status"] != "clean":
+                    await safe_send(msg["receiver_id"], {
+                        "action": "receiver_fix_result",
                         "payload": {
                             "status": "wrong",
-                            "correct": message["corrected_message"],
-                            "reason": "Still incorrect for " + language
+                            "reason": "Still has mistakes.",
+                            "correct": msg.get("corrected_message", "")
                         }
                     })
                     continue
 
-                await safe_send(receiver_id, {
-                    "action": "correction_result",
-                    "payload": {"status": "correct", "message": "Correct fix 👏"}
+                await db["chat"].update_one(
+                    {"_id": msg["_id"]},
+                    {"$set": {"learning_state": "revealed"}}
+                )
+
+                await safe_send(msg["receiver_id"], {
+                    "action": "receiver_fix_result",
+                    "payload": {"status": "correct", "message": "✅ Correct fix!"}
                 })
 
-                corrected_message = {
-                    "_id": str(ObjectId()),
-                    "sender_id": receiver_id,
-                    "receiver_id": sender_id,
-                    "text": attempt,
-                    "is_corrected": True,
-                    "learning_state": "revealed",
-                    "created_at": datetime.utcnow().isoformat(),
-                }
-
-                await safe_send(sender_id, {"action": "message", "payload": corrected_message})
-                continue
-
-            # ================= CORRECTION FAILED =================
-            if action == "correction_failed":
-                message_id = payload.get("message_id")
-                message = await db["chat"].find_one({"_id": to_object_id(message_id)})
-                if not message:
-                    continue
-                sender_id = message["sender_id"]
-                receiver_id = message["receiver_id"]
-
-                hint_payload = {
-                    "message_id": message_id,
-                    "learning_state": "revealed",
-                    "errors": {
-                        "grammar": message.get("grammar_errors", []),
-                        "spelling": message.get("spelling_errors", []),
-                        "punctuation": message.get("punctuation_errors", []),
-                        "word_choice": message.get("word_choice_errors", []),
+                reveal = {
+                    "action": "reveal_correction",
+                    "payload": {
+                        "message_id": str(msg["_id"]),
+                        "original_message_id": str(msg["_id"]),
+                        "text": attempt_text,
+                        "sender_id": msg["sender_id"],
+                        "receiver_id": msg["receiver_id"],
+                        "created_at": datetime.utcnow().isoformat(),
                     }
                 }
-                for uid in [sender_id, receiver_id]:
-                    await safe_send(uid, {"action": "self_learning_hint", "payload": hint_payload})
+                await safe_send(msg["sender_id"], reveal)
+                await safe_send(msg["receiver_id"], reveal)
 
-                correction_message = {
-                    "_id": str(ObjectId()),
-                    "sender_id": receiver_id,
-                    "receiver_id": sender_id,
-                    "text": message["corrected_message"],
-                    "is_correction": True,
-                    "original_message_id": message_id,
-                    "created_at": datetime.utcnow().isoformat(),
-                }
-                await safe_send(sender_id, {
-                    "action": "corrected_message",
+
+                prog_receiver = await add_fix(msg["receiver_id"], kind="peer", fixed_types=[])
+                await safe_send(msg["receiver_id"], {"action": "progress_update", "payload": prog_receiver})
+
+                prog_sender = await add_xp(msg["sender_id"], xp_add=3, inc_fields={})
+                await safe_send(msg["sender_id"], {"action": "progress_update", "payload": prog_sender})
+
+                await safe_send(msg["receiver_id"], {
+                    "action": "explanation_required",
+                    "payload": {"message_id": str(msg["_id"])}
+                })
+                continue
+
+
+            if action == "receiver_dont_know":
+                msg = await db["chat"].find_one({"_id": to_object_id(payload["message_id"])})
+                if not msg:
+                    continue
+
+                await db["chat"].update_one(
+                    {"_id": msg["_id"]},
+                    {"$set": {"learning_state": "revealed"}}
+                )
+
+                reveal = {
+                    "action": "reveal_correction",
                     "payload": {
-                        "original_message_id": message_id,
-                        "sender_id": receiver_id,
-                        "receiver_id": sender_id,
-                        "text": message["corrected_message"],
+                        "message_id": payload["message_id"],
+                        "original_message_id": payload["message_id"],
+                        "text": msg.get("corrected_message", ""),
+                        "sender_id": msg["sender_id"],
+                        "receiver_id": msg["receiver_id"],
+                        "created_at": datetime.utcnow().isoformat(),
+                    }
+                }
+                await safe_send(msg["sender_id"], reveal)
+                await safe_send(msg["receiver_id"], reveal)
+                continue
+
+
+            if action == "ask_peer_hint":
+                msg = await db["chat"].find_one({"_id": to_object_id(payload["message_id"])})
+                if not msg:
+                    continue
+
+                if msg.get("learning_state") == "revealed":
+                    continue
+
+                left = int(msg.get("peer_hints_left", 2))
+                if left <= 0:
+                    await safe_send(msg["sender_id"], {
+                        "action": "peer_hint",
+                        "payload": {"message_id": payload["message_id"], "text": "No hints left."}
+                    })
+                    continue
+
+                await safe_send(msg["receiver_id"], {
+                    "action": "peer_hint_requested",
+                    "payload": {
+                        "message_id": payload["message_id"],
+                        "from_sender_id": msg["sender_id"],
+                        "hints_left": left
+                    }
+                })
+                continue
+
+            if action == "submit_peer_hint":
+                msg = await db["chat"].find_one({"_id": to_object_id(payload["message_id"])})
+                if not msg:
+                    continue
+
+                hint_text = (payload.get("text") or "").strip()
+                if not hint_text:
+                    continue
+
+                left = int(msg.get("peer_hints_left", 2))
+                if left <= 0:
+                    continue
+
+                new_left = left - 1
+
+                await db["chat"].update_one(
+                    {"_id": msg["_id"]},
+                    {
+                        "$set": {"peer_hints_left": new_left},
+                        "$push": {
+                            "peer_hints": {
+                                "from": msg["receiver_id"],
+                                "text": hint_text,
+                                "created_at": datetime.utcnow().isoformat()
+                            }
+                        }
+                    }
+                )
+
+                await safe_send(msg["sender_id"], {
+                    "action": "peer_hint",
+                    "payload": {
+                        "message_id": payload["message_id"],
+                        "text": hint_text,
+                        "peer_hints_left": new_left,
+                        "created_at": datetime.utcnow().isoformat()
+                    }
+                })
+                continue
+
+
+            if action == "request_retry_sentence":
+                # payload: {message_id}
+                msg = await db["chat"].find_one({"_id": to_object_id(payload["message_id"])})
+                if not msg:
+                    continue
+
+                if msg.get("learning_state") == "revealed":
+                    continue
+
+                await safe_send(msg["sender_id"], {
+                    "action": "retry_sentence_requested",
+                    "payload": {
+                        "message_id": payload["message_id"],
+                        "from_user": msg["receiver_id"]
+                    }
+                })
+                continue
+
+            if action == "submit_retry_sentence":
+                # payload: { message_id, text, sender_id }
+                original = await db["chat"].find_one({"_id": to_object_id(payload["message_id"])})
+                if not original:
+                    continue
+
+                text = (payload.get("text") or "").strip()
+                if not text:
+                    continue
+
+                sender_id = original["sender_id"]
+                receiver_id = original["receiver_id"]
+                attempt_by = payload.get("sender_id")
+
+                saved = await save_message({
+                    "sender_id": sender_id,
+                    "receiver_id": receiver_id,
+                    "text": text,
+                    "retry_of": str(original["_id"]),
+                    "retry_by": attempt_by,
+                    "message_type": "retry_attempt",
+                })
+
+                response = build_message_payload(saved)
+                await safe_send(saved["sender_id"], response)
+                await safe_send(saved["receiver_id"], response)
+                continue
+
+
+
+
+            if action == "receiver_request_example":
+                # payload: { message_id, rule_type? }
+                msg = await db["chat"].find_one({"_id": to_object_id(payload["message_id"])})
+                if not msg:
+                    continue
+
+                # allow request only after correction is revealed
+                if msg.get("learning_state") != "revealed":
+                    continue
+
+                rule_type = (payload.get("rule_type") or msg.get("primary_rule_type") or "grammar").strip()
+
+                await safe_send(msg["sender_id"], {
+                    "action": "example_requested",
+                    "payload": {
+                        "message_id": str(msg["_id"]),
+                        "from_receiver_id": msg["receiver_id"],
+                        "rule_type": rule_type,
+                    }
+                })
+                continue
+
+
+            if action == "sender_submit_example":
+                # payload: { message_id, text, rule_type? }
+                msg = await db["chat"].find_one({"_id": to_object_id(payload["message_id"])})
+                if not msg:
+                    continue
+
+                # only the original sender can provide the example
+                if payload.get("sender_id") != msg.get("sender_id"):
+                    continue
+
+                example_text = (payload.get("text") or "").strip()
+                if not example_text:
+                    continue
+
+                rule_type = (payload.get("rule_type") or msg.get("primary_rule_type") or "grammar").strip()
+
+                await db["chat"].update_one(
+                    {"_id": msg["_id"]},
+                    {"$push": {
+                        "rule_examples": {
+                            "rule_type": rule_type,
+                            "text": example_text,
+                            "from": msg.get("sender_id"),
+                            "created_at": datetime.utcnow().isoformat(),
+                        }
+                    }}
+                )
+
+                await safe_send(msg["receiver_id"], {
+                    "action": "example_received",
+                    "payload": {
+                        "message_id": str(msg["_id"]),
+                        "rule_type": rule_type,
+                        "text": example_text,
                         "created_at": datetime.utcnow().isoformat(),
                     }
                 })
                 continue
 
-            # ================= REQUEST REPORT =================
-            if action == "request_report":
-                with_user = payload.get("with_user")
-                limit = int(payload.get("limit", 50))
-                query = (
-                    {"conversation_id": conversation_id_for(user_id, with_user)}
-                    if with_user else {"$or": [{"sender_id": user_id}, {"receiver_id": user_id}]}
+            if action == "submit_explanation":
+                # payload: { message_id, explanation }
+                msg = await db["chat"].find_one({"_id": to_object_id(payload["message_id"])})
+                if not msg:
+                    continue
+
+                explanation = (payload.get("explanation") or "").strip()
+                if not explanation:
+                    continue
+
+                # AI review (do not store bad explanations)
+                lang_name = msg.get("language_name") or "English"
+                review = await review_explanation(explanation, lang_name)
+
+                if not review.get("approved", True):
+                    await safe_send(msg["receiver_id"], {
+                        "action": "explanation_rejected",
+                        "payload": {
+                            "message_id": payload["message_id"],
+                            "score": review.get("score", 0),
+                            "issues": review.get("issues", []),
+                            "feedback": review.get("feedback", "Please improve your explanation.")
+                        }
+                    })
+                    continue
+
+                await db["chat"].update_one(
+                    {"_id": msg["_id"]},
+                    {"$set": {"explanation": explanation, "explanation_ai_review": review}}
                 )
-                records = await db["learning_errors"].find(query).sort("timestamp", 1).to_list(limit)
-                type_counts = {"grammar": 0, "spelling": 0, "punctuation": 0, "word_choice": 0}
-                per_user = {}
-                for r in records:
-                    uid = r["sender_id"]
-                    per_user.setdefault(uid, []).append(r)
-                    for k in type_counts:
-                        type_counts[k] += len(r["errors"].get(k, []))
-                report = {"generated_at": datetime.utcnow().isoformat(), "type_counts": type_counts, "per_user": per_user}
-                await safe_send(user_id, {"action": "educational_report", "payload": report})
-                continue
 
-            # ================= TRANSLATE =================
-            if action == "translate":
-                translated = await translate_message(payload["text"], payload.get("target", "ar"))
-                await ws.send_text(json.dumps({
-                    "action": "translation",
-                    "payload": {"original": payload["text"], "translated": translated}
-                }))
+                event = {
+                    "action": "explanation_added",
+                    "payload": {
+                        "message_id": payload["message_id"],
+                        "explanation": explanation,
+                        "ai_review": review,
+                        "by": msg["receiver_id"],
+                        "created_at": datetime.utcnow().isoformat()
+                    }
+                }
+                await safe_send(msg["sender_id"], event)
+                await safe_send(msg["receiver_id"], event)
                 continue
-
-            # ================= TTS =================
-            if action == "tts":
-                audio = await tts_message(payload["text"], payload.get("lang", "en"))
-                await ws.send_text(json.dumps({"action": "tts", "payload": {"audio": audio}}))
-                continue
-
-            # ================= REPLACE =================
-            if action == "replace":
-                await db["user_errors"].insert_one({
-                    "user_id": payload.get("user_id"),
-                    "message_id": payload.get("messageId"),
-                    "wrong": payload.get("text"),
-                    "correct": payload.get("correct"),
-                    "type": payload.get("type", "other"),
-                    "reason": payload.get("reason", ""),
-                    "timestamp": datetime.utcnow(),
-                    "used_in_challenge": False,
-                })
-                await ws.send_text(json.dumps({"action": "replace_saved", "payload": {"messageId": payload.get("messageId")}}))
-                continue
-
-            # ================= UNKNOWN =================
-            await safe_send(user_id, {"action": "unknown_action", "payload": {"action": action}})
 
     except WebSocketDisconnect:
-        print(f"[WS DISCONNECTED] {user_key}")
-        connections.pop(user_key, None)
+        connections.pop(user_id, None)
 
-    except Exception as e:
-        print("WS ERROR:", e)
-        connections.pop(user_key, None)
+

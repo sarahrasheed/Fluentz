@@ -18,13 +18,15 @@ class ConnectionRequestCreate(BaseModel):
     sender_id: str
     receiver_id: str
     target_language: str
-    sender_name: str  # ✅ إضافة
-    receiver_name: str  # ✅ إضافة
+    sender_name: str
+    receiver_name: str
+    reasons: List[str] = []
 
 
 class ConnectionRequestDB(ConnectionRequestCreate):
     status: str = "pending"
     created_at: datetime = Field(default_factory=datetime.utcnow)
+
 
 class RatingIn(BaseModel):
     rater_id: str
@@ -37,11 +39,9 @@ class ConnectionResponseIn(BaseModel):
     action: str  # accept / reject
 
 
-
 # =========================================================
 # Helpers
 # =========================================================
-
 def normalize_id(v: Any) -> str:
     return str(v).strip().lower()
 
@@ -74,14 +74,16 @@ async def safe_send(user_id: str, payload: Dict):
 # =========================================================
 # CONNECTION REQUEST
 # =========================================================
-
 @router.post("/connection_request", status_code=status.HTTP_201_CREATED)
 async def send_request(req: ConnectionRequestCreate):
     sender = normalize_id(req.sender_id)
     receiver = normalize_id(req.receiver_id)
     target_language = req.target_language.strip().lower()
-    sender_name = req.sender_name.strip()  # الآن يعمل
-    receiver_name = req.receiver_name.strip()  # الآن يعمل
+    sender_name = req.sender_name.strip()
+    receiver_name = req.receiver_name.strip()
+
+    # ✅ تنظيف الأسباب
+    reasons = [r.strip() for r in (req.reasons or []) if str(r).strip()]
 
     if sender == receiver:
         raise HTTPException(400, "Cannot send request to yourself")
@@ -100,10 +102,11 @@ async def send_request(req: ConnectionRequestCreate):
 
     doc = {
         "sender_id": sender,
-        "sender_name": sender_name,             # ✅ تخزين الاسم
+        "sender_name": sender_name,
         "receiver_id": receiver,
-        "receiver_name": receiver_name,         # ✅ تخزين الاسم
+        "receiver_name": receiver_name,
         "target_language": target_language,
+        "reasons": reasons,
         "status": "pending",
         "created_at": datetime.utcnow()
     }
@@ -118,7 +121,8 @@ async def send_request(req: ConnectionRequestCreate):
             "receiver_id": receiver,
             "receiver_name": receiver_name,
             "target_language": target_language,
-            "request_id": str(res.inserted_id)
+            "reasons": reasons,
+            "request_id": str(res.inserted_id),
         }
     })
 
@@ -128,12 +132,9 @@ async def send_request(req: ConnectionRequestCreate):
     }
 
 
-
-
 # =========================================================
 # GET PENDING REQUESTS
 # =========================================================
-
 @router.get("/connection_requests/{user_id}", response_model=List[Dict])
 async def get_requests(user_id: str):
     uid = normalize_id(user_id)
@@ -149,7 +150,6 @@ async def get_requests(user_id: str):
 # =========================================================
 # ACCEPT / REJECT
 # =========================================================
-
 @router.post("/connection_response")
 async def respond(req: ConnectionResponseIn):
     action = req.action.lower()
@@ -171,7 +171,7 @@ async def respond(req: ConnectionResponseIn):
             "user1_name": conn_req.get("sender_name", ""),
             "user2_id": receiver_id,
             "user2_name": conn_req.get("receiver_name", ""),
-            "target_language": conn_req["target_language"],
+            "target_language": conn_req.get("target_language", ""),
             "created_at": datetime.utcnow()
         })
 
@@ -194,8 +194,7 @@ async def respond(req: ConnectionResponseIn):
 
         return {"msg": "accepted"}
 
-        return {"msg": "accepted"}
-
+    # reject
     await db["connection_requests"].update_one(
         {"_id": ObjectId(req.request_id)},
         {"$set": {"status": "rejected"}}
@@ -204,26 +203,27 @@ async def respond(req: ConnectionResponseIn):
     return {"msg": "rejected"}
 
 
-
-
-
-
+# =========================================================
+# GET CONNECTIONS (FIXED)
+# =========================================================
 @router.get("/connections/{user_id}")
 async def get_connections(user_id: str):
     uid = normalize_id(user_id)
 
     conns = await db["connections"].find({
-        "$or": [{"user1": uid}, {"user2": uid}]
+        "$or": [{"user1_id": uid}, {"user2_id": uid}]
     }).to_list(500)
 
     out = []
     for c in conns:
         c = normalize_doc(c)
-        other = c["user2"] if c["user1"] == uid else c["user1"]
+        other_id = c["user2_id"] if c["user1_id"] == uid else c["user1_id"]
+        other_name = c["user2_name"] if c["user1_id"] == uid else c["user1_name"]
         out.append({
             "connection_id": c["_id"],
-            "user_id": other,
-            "created_at": c["created_at"]
+            "user_id": other_id,
+            "user_name": other_name,
+            "created_at": c.get("created_at")
         })
 
     return {
@@ -236,7 +236,6 @@ async def get_connections(user_id: str):
 async def get_user_connections(user_id: str):
     uid = normalize_id(user_id)
 
-    # جلب جميع الاتصالات التي تشمل هذا المستخدم
     conns = await db["connections"].find({
         "$or": [{"user1_id": uid}, {"user2_id": uid}]
     }).to_list(500)
@@ -244,7 +243,6 @@ async def get_user_connections(user_id: str):
     result = []
     for c in conns:
         c = normalize_doc(c)
-        # تحديد الطرف الآخر
         other_id = c["user2_id"] if c["user1_id"] == uid else c["user1_id"]
         other_name = c["user2_name"] if c["user1_id"] == uid else c["user1_name"]
         result.append({
@@ -254,6 +252,3 @@ async def get_user_connections(user_id: str):
         })
 
     return result
-
-
-

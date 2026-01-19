@@ -33,21 +33,32 @@ class ConnectionService {
     _channel = IOWebSocketChannel.connect(uri);
 
     _channel.stream.listen((event) {
-      print("WS RAW => $event"); // 🔥 مهم جدا
+      print("WS RAW => $event");
 
-      final data = jsonDecode(event);
-
-      final type = data["type"];
-
-      // ===== Incoming request =====
-      if (type == "incoming_request") {
-        onIncomingRequest?.call(data);
+      Map<String, dynamic> data;
+      try {
+        data = jsonDecode(event) as Map<String, dynamic>;
+      } catch (e) {
+        print("WS JSON decode error: $e");
+        return;
       }
 
-      // ===== Accept =====
-      else if (type == "connection_accepted") {
+      final action = (data["action"] ?? "").toString();
+      final payload = (data["payload"] is Map)
+          ? Map<String, dynamic>.from(data["payload"] as Map)
+          : <String, dynamic>{};
+
+      if (action == "incoming_request") {
+        onIncomingRequest?.call(payload);
+      } else if (action == "connection_accepted") {
+        onConnectionAccepted?.call(payload.isNotEmpty ? payload : data);
+      } else if (data["type"] == "connection_accepted") {
         onConnectionAccepted?.call(data);
       }
+    }, onError: (e) {
+      print("WS ERROR => $e");
+    }, onDone: () {
+      print("WS CLOSED");
     });
   }
 
@@ -57,26 +68,28 @@ class ConnectionService {
     required String receiverId,
     required String receiverName,
     required String targetLanguage,
+    List<String> reasons = const [],
   }) async {
     final res = await http.post(
       Uri.parse("$_httpBase/connection_request"),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode({
-        "sender_id": userId,
-        "sender_name": userName,
-        "receiver_id": receiverId,
-        "receiver_name": receiverName,
-        "target_language": targetLanguage,
+        "sender_id": userId.trim().toLowerCase(),
+        "sender_name": userName.trim(),
+        "receiver_id": receiverId.trim().toLowerCase(),
+        "receiver_name": receiverName.trim(),
+        "target_language": targetLanguage.trim().toLowerCase(),
+        "reasons": reasons,
       }),
     );
 
     if (res.statusCode != 200 && res.statusCode != 201) {
-      throw Exception("Failed to send request");
+      throw Exception("Failed to send request: ${res.statusCode} ${res.body}");
     }
   }
 
   Future<void> respondToRequest(String requestId, bool accept) async {
-    await http.post(
+    final res = await http.post(
       Uri.parse("$_httpBase/connection_response"),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode({
@@ -84,21 +97,25 @@ class ConnectionService {
         "action": accept ? "accept" : "reject",
       }),
     );
+
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw Exception("Failed to respond: ${res.statusCode} ${res.body}");
+    }
   }
 
   Future<List<Map<String, dynamic>>> fetchIncomingRequests() async {
-    final url = Uri.parse("$_httpBase/connection_requests/$userId");
+    final url = Uri.parse("$_httpBase/connection_requests/${userId.trim().toLowerCase()}");
     final res = await http.get(url);
 
     if (res.statusCode == 200) {
-      final List data = jsonDecode(res.body);
+      final List data = jsonDecode(res.body) as List;
       return data
           .whereType<Map>()
           .map((e) => e.map((k, v) => MapEntry(k.toString(), v)))
           .cast<Map<String, dynamic>>()
           .toList();
     } else {
-      throw Exception("Failed to fetch incoming requests");
+      throw Exception("Failed to fetch incoming requests: ${res.statusCode} ${res.body}");
     }
   }
 
@@ -106,3 +123,4 @@ class ConnectionService {
     _channel.sink.close();
   }
 }
+

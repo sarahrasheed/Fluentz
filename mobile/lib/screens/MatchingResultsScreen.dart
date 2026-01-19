@@ -2,18 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+
 import 'incoming_requests_screen.dart';
 import '../services/connection_service.dart';
 import '../theme/fluentz_colors.dart';
 import '../widgets/auth_feedback.dart';
 import 'chat.dart';
 import 'fluentz_bottom_nav.dart';
-
-class NotificationItem {
-  final String type;
-  final Map<String, dynamic> data;
-  NotificationItem({required this.type, required this.data});
-}
 
 class MatchingResultsScreen extends StatefulWidget {
   final String userId;
@@ -65,14 +60,15 @@ class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
     };
 
     _connectionService.onConnectionAccepted = (payload) {
-      final otherId = payload["other_user_id"].toString();
-      final otherName = payload["other_user_name"] ?? "";
+      final otherId = (payload["other_user_id"] ?? payload["other_user_id".toString()] ?? "").toString();
+      final otherName = (payload["other_user_name"] ?? "").toString();
+
+      if (otherId.isEmpty) return;
 
       _showSnack("You are now connected with $otherName");
 
       setState(() {
         _matches.removeWhere((m) => m["id"].toString() == otherId);
-        print(_matches);
         _connectedIds.add(otherId);
         _pendingIds.remove(otherId);
       });
@@ -94,8 +90,68 @@ class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
     super.dispose();
   }
 
-  // ================= Matching =================
+  // ================= Reasons Dialog =================
+  Future<List<String>?> _pickReasons(BuildContext context) async {
+    final options = <String>[
+      "Practice conversation",
+      "Improve grammar together",
+      "Learn vocabulary",
+      "Pronunciation / speaking",
+      "Make new friends",
+    ];
 
+    final selected = <String>{};
+
+    return showDialog<List<String>>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          title: const Text("Why do you want to connect?"),
+          content: StatefulBuilder(
+            builder: (ctx, setState) {
+              return SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: options.map((opt) {
+                    final checked = selected.contains(opt);
+                    return CheckboxListTile(
+                      value: checked,
+                      title: Text(opt),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      onChanged: (v) {
+                        setState(() {
+                          if (v == true) {
+                            selected.add(opt);
+                          } else {
+                            selected.remove(opt);
+                          }
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+              );
+            },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, null),
+              child: const Text("Cancel"),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if (selected.isEmpty) return;
+                Navigator.pop(ctx, selected.toList());
+              },
+              child: const Text("Send"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // ================= Matching =================
   Future<void> _loadMatches() async {
     setState(() => _loading = true);
     try {
@@ -120,15 +176,9 @@ class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
           .cast<Map<String, dynamic>>()
           .where((m) {
         final id = m["id"].toString();
-
-        return id != connectedUserId &&        // ما يطلع المستخدم نفسه
-            !_connectedIds.contains(id) && // ما يطلع Connected
-            !_pendingIds.contains(id);     // ما يطلع Pending
+        return id != connectedUserId && !_connectedIds.contains(id) && !_pendingIds.contains(id);
       })
           .toList();
-
-
-      print(_matches);
 
       setState(() => _loading = false);
     } catch (_) {
@@ -136,9 +186,6 @@ class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
       showAuthError(context, "Cannot reach server");
     }
   }
-
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -163,18 +210,25 @@ class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
           final m = _matches[i];
           return _MatchCard(
             m: m,
-              onConnect: (rid, rname, lang) async {
-                await _connectionService.sendConnectionRequest(
-                  receiverId: rid,
-                  receiverName: rname,
-                  targetLanguage: lang,
-                );
+            onConnect: (rid, rname, lang) async {
 
-                setState(() {
-                  _matches.removeWhere((m) => m["id"].toString() == rid);
-                  _pendingIds.add(rid);
-                });
-              },
+              final reasons = await _pickReasons(context);
+              if (reasons == null) return; // cancel
+
+              await _connectionService.sendConnectionRequest(
+                receiverId: rid,
+                receiverName: rname,
+                targetLanguage: lang,
+                reasons: reasons,
+              );
+
+              setState(() {
+                _matches.removeWhere((mm) => mm["id"].toString() == rid);
+                _pendingIds.add(rid);
+              });
+
+              _showSnack("Request sent ✅");
+            },
           );
         },
       ),
@@ -195,7 +249,7 @@ class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => ChatScreen(currentUserId: connectedUserId,),
+                builder: (_) => ChatScreen(currentUserId: connectedUserId),
               ),
             );
           }
@@ -246,20 +300,26 @@ class _MatchCardState extends State<_MatchCard> {
                     ? null
                     : () async {
                   setState(() => _loading = true);
-                  await widget.onConnect(
-                    widget.m["id"].toString(),
-                    widget.m["name"],
-                    widget.m["target_language"] ?? "english",
-                  );
-                  setState(() {
-                    _loading = false;
-                    _sent = true;
-                  });
+                  try {
+                    await widget.onConnect(
+                      widget.m["id"].toString(),
+                      (widget.m["name"] ?? "Unknown").toString(),
+                      (widget.m["target_language"] ?? "english").toString(),
+                    );
+                    setState(() => _sent = true);
+                  } catch (_) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text("Failed to send request")),
+                    );
+                  } finally {
+                    setState(() => _loading = false);
+                  }
                 },
                 child: Text(_sent ? "Requested" : "Connect"),
               ),
             ],
           ),
+          const SizedBox(height: 6),
           Text("Age: $age"),
           Text("Score: $score"),
         ],
