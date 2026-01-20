@@ -9,6 +9,61 @@ import 'register_screen.dart';
 import '../widgets/auth_feedback.dart';
 import 'MatchingResultsScreen.dart';
 
+class AfterLoginScreen extends StatelessWidget {
+  const AfterLoginScreen({super.key, required this.userJson});
+
+  final Map<String, dynamic> userJson;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: FluentzColors.lightYellow,
+      appBar: AppBar(
+        backgroundColor: FluentzColors.lightYellow,
+        elevation: 0,
+        title: const Text(
+          "Logged in",
+          style: TextStyle(color: FluentzColors.navy),
+        ),
+        iconTheme: const IconThemeData(color: FluentzColors.navy),
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                "✅ Login Success",
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: FluentzColors.navy,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                "User: ${userJson["email"] ?? userJson["name"] ?? userJson["id"] ?? ""}",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: FluentzColors.navy.withOpacity(0.75),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                "Home page comes later.",
+                style: TextStyle(
+                  color: FluentzColors.navy.withOpacity(0.7),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -57,11 +112,15 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   String _baseUrl() {
+    // Chrome/web can call localhost directly.
     if (kIsWeb) return "http://127.0.0.1:$_backendPort";
+    // Android emulator must use 10.0.2.2 to reach host machine.
     return "http://10.0.2.2:$_backendPort";
   }
 
+  // ✅ ONLY change: simple check so missing '@' doesn't trigger long backend 422 error
   bool _looksLikeEmail(String email) {
+    // requires something@something.something
     final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
     return emailRegex.hasMatch(email);
   }
@@ -76,6 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final email = _emailCtrl.text.trim();
     final password = _passCtrl.text;
 
+    // ✅ ONLY change: nicer message when '@' is missing
     if (!_looksLikeEmail(email)) {
       showAuthError(
           context, "Please enter a valid email (example: name@gmail.com).");
@@ -100,25 +160,18 @@ class _LoginScreenState extends State<LoginScreen> {
       try {
         final decoded = jsonDecode(res.body);
         if (decoded is Map<String, dynamic>) data = decoded;
-        print(data);
       } catch (_) {}
 
       if (res.statusCode >= 200 && res.statusCode < 300) {
         if (!mounted) return;
-
-
         final userId = (data["user_id"] as num).toInt();
-        print(userId);
         final userName = (data["login_name"]  ?? data["email"] ?? "Unknown").toString();
-        print(userName);
-
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
             builder: (_) => MatchingResultsScreen(
               userId: userId.toString(),
-              userName: userName,
-            ),
+              userName: userName,),
           ),
         );
         return;

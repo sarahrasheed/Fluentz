@@ -5,6 +5,7 @@ from openai import OpenAI
 import os
 import json
 import re
+from typing import Any, Dict, List
 
 LANG_MAP = {
     "en": "English",
@@ -14,8 +15,68 @@ LANG_MAP = {
     "de": "German"
 }
 
+# ✅ IMPORTANT: do NOT hardcode your API key in code
 client = OpenAI(api_key="REMOVED_OPENAI_KEY")
+
 messages_collection = db["chat"]
+
+
+def attach_positions(text: str, errors: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    Ensure each error has:
+      - start (int) / end (int)
+      - span (exact substring from original text)
+    If start/end are missing, we try to find a non-overlapping occurrence using span/word.
+    """
+    used = [False] * (len(text) + 1)
+
+    def overlaps(s: int, e: int) -> bool:
+        return any(used[s:e])
+
+    def mark(s: int, e: int):
+        for i in range(s, e):
+            used[i] = True
+
+    out = []
+
+    for e in errors:
+        # Preferred: span, fallback to word
+        span = (e.get("span") or e.get("word") or "").strip()
+
+        start = e.get("start")
+        end = e.get("end")
+
+        # If model provided valid positions, accept them
+        try:
+            si = int(start)
+            ei = int(end)
+            if 0 <= si < ei <= len(text) and not overlaps(si, ei):
+                e["start"] = si
+                e["end"] = ei
+                e["span"] = text[si:ei]
+                out.append(e)
+                mark(si, ei)
+                continue
+        except Exception:
+            pass
+
+        # Fallback: find span occurrence
+        if not span:
+            continue
+
+        for m in re.finditer(re.escape(span), text):
+            s, ee = m.start(), m.end()
+            if overlaps(s, ee):
+                continue
+            e["start"] = s
+            e["end"] = ee
+            e["span"] = text[s:ee]
+            out.append(e)
+            mark(s, ee)
+            break
+
+    return out
+
 
 async def detect_language(text: str) -> str:
     prompt = f"""
@@ -30,75 +91,6 @@ TEXT:
         input=prompt
     )
     return res.output[0].content[0].text.strip().lower()
-
-async def analyze_text(text: str, target_language="English"):
-    prompt = f"""
-You are a {target_language} grammar checker.
-
-Rules:
-- Do NOT translate
-- Keep original script
-- Return ONLY JSON in this exact schema:
-
-{{
-  "corrected": "",
-  "errors": [
-    {{
-      "word": "",
-      "replacement": "",
-      "type": "grammar|spelling|punctuation|word_choice",
-      "message": ""
-    }}
-  ]
-}}
-
-TEXT:
-{text}
-"""
-    res = client.responses.create(
-        model="gpt-4.1-mini",
-        input=prompt
-    )
-
-    raw = res.output[0].content[0].text
-    match = re.search(r"\{[\s\S]*\}", raw)
-
-    categorized = {
-        "grammar": [],
-        "spelling": [],
-        "punctuation": [],
-        "word_choice": [],
-    }
-
-    if not match:
-        return {"corrected": text, **categorized, "status": "correct"}
-
-    try:
-        data = json.loads(match.group(0))
-    except Exception:
-        return {"corrected": text, **categorized, "status": "correct"}
-
-    errors = data.get("errors", []) or []
-
-    for e in errors:
-        t = (e.get("type") or "").strip()
-        if t not in categorized:
-            t = "grammar"
-        categorized[t].append({
-            "word": e.get("word", ""),
-            "replacement": e.get("replacement", ""),
-            "type": t,
-            "message": e.get("message", ""),
-        })
-
-    return {
-        "corrected": data.get("corrected", text),
-        **categorized,
-        "status": "correct" if len(errors) == 0 else "faulty"
-    }
-
-
-
 async def review_explanation(explanation: str, target_language="English"):
     """AI review for receiver explanation.
 
@@ -163,6 +155,87 @@ TEXT:
         "feedback": feedback,
     }
 
+
+async def analyze_text(text: str, target_language="English"):
+    prompt = f"""
+You are a {target_language} grammar checker.
+
+Rules:
+- Do NOT translate
+- Keep original script
+- "start" and "end" refer to character positions in the ORIGINAL TEXT (0-based, end exclusive)
+- Return ONLY JSON in this exact schema:
+
+{{
+  "corrected": "",
+  "errors": [
+    {{
+      "span": "",          // exact substring from ORIGINAL TEXT
+      "start": 0,
+      "end": 0,
+      "replacement": "",
+      "type": "grammar|spelling|punctuation|word_choice",
+      "message": ""
+    }}
+  ]
+}}
+
+TEXT:
+{text}
+"""
+    res = client.responses.create(
+        model="gpt-4.1-mini",
+        input=prompt
+    )
+
+    raw = res.output[0].content[0].text
+    match = re.search(r"\{[\s\S]*\}", raw)
+
+    categorized = {
+        "grammar": [],
+        "spelling": [],
+        "punctuation": [],
+        "word_choice": [],
+    }
+
+    if not match:
+        return {"corrected": text, **categorized, "status": "correct"}
+
+    try:
+        data = json.loads(match.group(0))
+    except Exception:
+        return {"corrected": text, **categorized, "status": "correct"}
+
+    errors = data.get("errors", []) or []
+    if not isinstance(errors, list):
+        errors = []
+
+    # ✅ Ensure every error has start/end/span
+    errors = attach_positions(text, errors)
+
+    for e in errors:
+        t = (e.get("type") or "").strip().lower()
+        if t not in categorized:
+            t = "grammar"
+
+        categorized[t].append({
+            # Keep compatibility with old frontend keys
+            "word": (e.get("span") or e.get("word") or "").strip(),
+            "span": (e.get("span") or e.get("word") or "").strip(),
+            "start": e.get("start"),
+            "end": e.get("end"),
+            "replacement": (e.get("replacement") or "").strip(),
+            "type": t,
+            "message": (e.get("message") or "").strip(),
+        })
+
+    return {
+        "corrected": data.get("corrected", text),
+        **categorized,
+        "status": "correct" if len(errors) == 0 else "faulty"
+    }
+
+
 async def precheck_message(payload: dict):
     text = payload["text"]
     lang = await detect_language(text)
@@ -191,18 +264,11 @@ async def precheck_message(payload: dict):
         "status": "clean" if total_errors == 0 else "has_errors",
     }
 
-async def save_message(payload: dict):
-    """
-    payload must include:
-      sender_id, receiver_id, text
 
-    optional metadata supported:
-      message_type, retry_of, retry_by, explanation, peer_hints_left, peer_hints, etc.
-    """
+async def save_message(payload: dict):
     text = payload["text"]
     pre = await precheck_message(payload)
 
-    # ✅ keep optional metadata safely
     allowed_optional_fields = [
         "message_type",
         "retry_of",
@@ -235,7 +301,6 @@ async def save_message(payload: dict):
             "none"
         ),
 
-        # defaults
         "sender_hints_left": payload.get("sender_hints_left", 2),
         "peer_hints_left": payload.get("peer_hints_left", 2),
         "learning_state": payload.get("learning_state", "locked"),
@@ -247,4 +312,3 @@ async def save_message(payload: dict):
     res = await messages_collection.insert_one(message)
     message["_id"] = res.inserted_id
     return fix_json(message)
-

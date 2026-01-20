@@ -5,18 +5,23 @@ import 'package:http/http.dart' as http;
 
 import '../theme/fluentz_colors.dart';
 import '../widgets/auth_feedback.dart';
+import '../widgets/assessment_progress.dart';
+import '../widgets/assessment_option_tile.dart';
 
+import 'MatchingResultsScreen.dart';
 class AiAssessmentScreen extends StatefulWidget {
   const AiAssessmentScreen({
     super.key,
     required this.userId,
     required this.languageId,
     required this.languageName,
+    this.onFinished,
   });
 
   final int userId;
   final int languageId;
   final String languageName;
+  final VoidCallback? onFinished;
 
   @override
   State<AiAssessmentScreen> createState() => _AiAssessmentScreenState();
@@ -27,37 +32,32 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
 
   bool _loading = false;
 
-  // ✅ Stateless tokens (instead of session_id)
-  String? _stateToken; // always required (mcq + writing)
-  String? _answerKey; // only for mcq steps (contains correct answer)
+  String? _stateToken;
+  String? _answerKey;
 
-  // Current item
-  String _type = "mcq"; // "mcq" | "writing"
+  bool _done = false;
   int _step = 1;
-  String _targetCefr = "B1";
+  int _total = 15;
+  int _score = 0;
+
+  String _type = "mcq";
+  String _skill = "vocab";
+  String _targetCefr = "A1";
   String _prompt = "";
-  Map<String, dynamic> _options = {}; // for mcq
-  String? _selectedChoice;
+  List<String> _options = const [];
+  int? _selectedIndex;
 
-  // Writing
-  final _writingCtrl = TextEditingController();
-  int _minWords = 320;
-  int _maxWords = 420;
+  bool _revealed = false;
+  int? _correctIndex;
+  bool _lastWasCorrect = false;
 
-  // Result
-  Map<String, dynamic>? _finalResult;
+  Map<String, dynamic>? _pendingNextPayload;
 
-  @override
-  void initState() {
-    super.initState();
-    _start();
-  }
+  String _finalCefr = "";
+  String _savedLevel = "";
 
-  @override
-  void dispose() {
-    _writingCtrl.dispose();
-    super.dispose();
-  }
+  List<String> _strengths = const [];
+  List<String> _weaknesses = const [];
 
   String _baseUrl() {
     if (kIsWeb) return "http://127.0.0.1:$_backendPort";
@@ -72,8 +72,9 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
         final detail = decoded["detail"];
         if (detail is List && detail.isNotEmpty) {
           final first = detail.first;
-          if (first is Map && first["msg"] != null)
+          if (first is Map && first["msg"] != null) {
             return first["msg"].toString();
+          }
         }
         return detail.toString();
       }
@@ -82,6 +83,12 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
       }
     } catch (_) {}
     return fallback;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
   }
 
   Future<void> _start() async {
@@ -100,28 +107,16 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
       if (!mounted) return;
 
       if (res.statusCode != 200) {
+        setState(() => _loading = false);
         showAuthError(
           context,
           _extractDetail(res.body, fallback: "Failed to start assessment"),
         );
-        setState(() => _loading = false);
         return;
       }
 
       final data = jsonDecode(res.body) as Map<String, dynamic>;
-
-      // ✅ New backend fields
-      _stateToken = (data["state_token"] ?? "").toString();
-      _answerKey = (data["answer_key"] ?? "").toString();
-
-      _step = (data["step"] ?? 1) as int;
-      _targetCefr = (data["target_cefr"] ?? "B1").toString();
-      _type = (data["type"] ?? "mcq").toString();
-      _prompt = (data["prompt"] ?? "").toString();
-
-      final opts = data["options"];
-      _options = (opts is Map<String, dynamic>) ? opts : <String, dynamic>{};
-      _selectedChoice = null;
+      _applyQuestionPayload(data);
 
       setState(() => _loading = false);
     } catch (_) {
@@ -132,13 +127,57 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
     }
   }
 
-  Future<void> _submitMcq() async {
+  void _applyQuestionPayload(Map<String, dynamic> data) {
+    _done = (data["done"] == true);
+
+    _stateToken = (data["state_token"] ?? "").toString();
+    _answerKey = (data["answer_key"] ?? "").toString();
+
+    _step = (data["step"] is int)
+        ? data["step"] as int
+        : int.tryParse("${data["step"]}") ?? 1;
+    _total = (data["total"] is int)
+        ? data["total"] as int
+        : int.tryParse("${data["total"]}") ?? _total;
+
+    _type = (data["type"] ?? "mcq").toString();
+    _skill = (data["skill"] ?? "vocab").toString();
+    _targetCefr = (data["target_cefr"] ?? "A1").toString();
+    _prompt = (data["prompt"] ?? "").toString();
+
+    final opts = data["options"];
+    _options =
+    (opts is List) ? opts.map((e) => e.toString()).toList() : const [];
+
+    _selectedIndex = null;
+
+    _finalCefr = (data["final_cefr"] ?? "").toString();
+    _savedLevel = (data["saved_level"] ?? "").toString();
+
+    _score = (data["score"] is int)
+        ? data["score"] as int
+        : int.tryParse("${data["score"]}") ?? _score;
+
+    final s = data["strengths"];
+    _strengths = (s is List) ? s.map((e) => e.toString()).toList() : const [];
+
+    final w = data["weaknesses"];
+    _weaknesses = (w is List) ? w.map((e) => e.toString()).toList() : const [];
+
+    _revealed = false;
+    _correctIndex = null;
+    _lastWasCorrect = false;
+    _pendingNextPayload = null;
+  }
+
+  Future<void> _checkAnswer() async {
+    if (_done) return;
+
     if ((_stateToken ?? "").isEmpty || (_answerKey ?? "").isEmpty) {
       showAuthError(context, "Assessment state is missing. Please restart.");
       return;
     }
-
-    if (_selectedChoice == null) {
+    if (_selectedIndex == null) {
       showAuthError(context, "Please select an answer.");
       return;
     }
@@ -146,14 +185,14 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
     setState(() => _loading = true);
 
     try {
-      final url = Uri.parse("${_baseUrl()}/assessment/ai/answer-mcq");
+      final url = Uri.parse("${_baseUrl()}/assessment/ai/answer");
       final res = await http.post(
         url,
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "state_token": _stateToken,
           "answer_key": _answerKey,
-          "choice": _selectedChoice,
+          "choice_index": _selectedIndex,
         }),
       );
 
@@ -161,57 +200,54 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
 
       if (res.statusCode != 200) {
         setState(() => _loading = false);
-        showAuthError(context,
-            _extractDetail(res.body, fallback: "Failed to submit answer"));
+        showAuthError(
+          context,
+          _extractDetail(res.body, fallback: "Failed to submit answer"),
+        );
         return;
       }
 
       final data = jsonDecode(res.body) as Map<String, dynamic>;
-      final doneCore = (data["done_core"] == true);
 
-      // ✅ Always update state_token (backend sends new one each step)
-      _stateToken = (data["state_token"] ?? "").toString();
-
-      // Optional: show prev feedback quickly
-      final prevFeedback = (data["prev_feedback"] ?? "").toString();
-      if (prevFeedback.isNotEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(prevFeedback)),
-        );
-      }
-
-      if (doneCore) {
-        // ✅ Writing phase now
-        _type = "writing";
-        _prompt = (data["prompt"] ?? "").toString();
-
-        // In backend we return "target_cefr" in writing response
-        _targetCefr = (data["target_cefr"] ?? "B1").toString();
-
-        final limits = (data["limits"] ?? {}) as Map<String, dynamic>;
-        _minWords = (limits["min_words"] ?? _minWords) as int;
-        _maxWords = (limits["max_words"] ?? _maxWords) as int;
-
-        _writingCtrl.clear();
-        _answerKey = null; // no longer needed in writing
-        setState(() => _loading = false);
+      // ✅ finished -> show result screen (no navigation yet)
+      if (data["done"] == true) {
+        setState(() {
+          _loading = false;
+          _applyQuestionPayload(data);
+        });
         return;
       }
 
-      // ✅ Next MCQ
-      _type = "mcq";
-      _step = (data["step"] ?? _step) as int;
-      _targetCefr = (data["target_cefr"] ?? _targetCefr).toString();
-      _prompt = (data["prompt"] ?? "").toString();
+      // prev_result
+      bool isCorrect = false;
+      int? correctIdx;
 
-      final opts = data["options"];
-      _options = (opts is Map<String, dynamic>) ? opts : <String, dynamic>{};
+      final prev = data["prev_result"];
+      if (prev is Map) {
+        isCorrect = prev["is_correct"] == true;
+        final ci = prev["correct_index"];
+        if (ci is int) correctIdx = ci;
+      }
 
-      // ✅ New answer_key for next question
-      _answerKey = (data["answer_key"] ?? "").toString();
+      setState(() {
+        _loading = false;
+        _revealed = true;
+        _lastWasCorrect = isCorrect;
+        _correctIndex = correctIdx;
+        _pendingNextPayload = data;
+      });
 
-      _selectedChoice = null;
-      setState(() => _loading = false);
+      // ✅ correct -> auto move on
+      if (isCorrect) {
+        await Future.delayed(const Duration(milliseconds: 650));
+        if (!mounted) return;
+
+        final next = _pendingNextPayload;
+        if (next != null) {
+          setState(() => _applyQuestionPayload(next));
+        }
+      }
+      // ❌ wrong -> wait for Continue
     } catch (_) {
       if (!mounted) return;
       setState(() => _loading = false);
@@ -219,66 +255,68 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
     }
   }
 
-  int _countWords(String text) {
-    final t = text.trim();
-    if (t.isEmpty) return 0;
-    return t.split(RegExp(r"\s+")).where((w) => w.trim().isNotEmpty).length;
+  void _continueNext() {
+    final next = _pendingNextPayload;
+    if (next == null) return;
+
+    setState(() {
+      _applyQuestionPayload(next);
+    });
   }
 
-  Future<void> _submitWriting() async {
-    if ((_stateToken ?? "").isEmpty) {
-      showAuthError(context, "Assessment state is missing. Please restart.");
+  String _prettySkill(String s) {
+    switch (s) {
+      case "vocab":
+        return "Vocabulary";
+      case "grammar":
+        return "Grammar";
+      case "meaning":
+        return "Word Meaning";
+      case "reading":
+        return "Reading";
+      default:
+        return s;
+    }
+  }
+
+  Widget _chip(String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: FluentzColors.navy.withOpacity(0.10)),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: FluentzColors.navy.withOpacity(0.85),
+          fontWeight: FontWeight.w900,
+          fontSize: 12,
+        ),
+      ),
+    );
+  }
+
+  void _goToMatchingResults() {
+    // optional callback for parent navigation
+    if (widget.onFinished != null) {
+      widget.onFinished!();
       return;
     }
 
-    final text = _writingCtrl.text.trim();
-    final wc = _countWords(text);
-
-    if (wc < _minWords) {
-      showAuthError(context,
-          "Too short. Please write at least $_minWords words. (Now: $wc)");
-      return;
-    }
-    if (wc > _maxWords) {
-      showAuthError(
-          context, "Too long. Please stay under $_maxWords words. (Now: $wc)");
-      return;
-    }
-
-    setState(() => _loading = true);
-
-    try {
-      final url = Uri.parse("${_baseUrl()}/assessment/ai/submit-writing");
-      final res = await http.post(
-        url,
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode({
-          "state_token": _stateToken,
-          "text": text,
-        }),
-      );
-
-      if (!mounted) return;
-
-      if (res.statusCode != 200) {
-        setState(() => _loading = false);
-        showAuthError(context,
-            _extractDetail(res.body, fallback: "Failed to submit writing"));
-        return;
-      }
-
-      _finalResult = jsonDecode(res.body) as Map<String, dynamic>;
-      setState(() => _loading = false);
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _loading = false);
-      showAuthError(context, "Server error. Please try again.");
-    }
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => MatchingResultsScreen(
+          userId: widget.userId.toString(), userName: '', // ✅ adjust if your constructor differs
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDone = _finalResult != null;
+    final borderColor = FluentzColors.navy;
 
     return Scaffold(
       backgroundColor: FluentzColors.lightYellow,
@@ -291,222 +329,181 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
           style: const TextStyle(fontWeight: FontWeight.w900),
         ),
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : Padding(
-              padding: const EdgeInsets.all(18),
-              child: isDone ? _buildResult() : _buildCurrentItem(),
+      body: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: _done ? _buildResult() : _buildQuestion(borderColor),
+          ),
+          if (_loading)
+            Container(
+              color: Colors.black.withOpacity(0.06),
+              child: const Center(child: CircularProgressIndicator()),
             ),
-    );
-  }
-
-  Widget _buildCard({required Widget child}) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: FluentzColors.navy.withOpacity(0.10)),
+        ],
       ),
-      child: child,
     );
   }
 
-  Widget _buildCurrentItem() {
+  Widget _promptWidget() {
+    if (_type != "fill_blank" || !_prompt.contains("____")) {
+      return Text(
+        _prompt,
+        style: const TextStyle(
+          fontSize: 16,
+          height: 1.35,
+          color: FluentzColors.navy,
+          fontWeight: FontWeight.w800,
+        ),
+      );
+    }
+
+    final parts = _prompt.split("____");
+    final spans = <TextSpan>[];
+    for (var i = 0; i < parts.length; i++) {
+      spans.add(TextSpan(text: parts[i]));
+      if (i != parts.length - 1) {
+        spans.add(
+          TextSpan(
+            text: " ____ ",
+            style: TextStyle(
+              backgroundColor: FluentzColors.hotYellow.withOpacity(0.35),
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        );
+      }
+    }
+
+    return RichText(
+      text: TextSpan(
+        style: const TextStyle(
+          fontSize: 16,
+          height: 1.35,
+          color: FluentzColors.navy,
+          fontWeight: FontWeight.w800,
+        ),
+        children: spans,
+      ),
+    );
+  }
+
+  Widget _buildQuestion(Color borderColor) {
+    final questionKey = "${_step}_${_type}_${_prompt}";
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _type == "mcq"
-                    ? "Question $_step • Target: $_targetCefr"
-                    : "Writing • Target: $_targetCefr",
-                style: TextStyle(
-                  color: FluentzColors.navy.withOpacity(0.70),
-                  fontWeight: FontWeight.w800,
-                ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: Image.asset(
+                "assets/images/fluentz_logo.png",
+                height: 28,
+                fit: BoxFit.contain,
               ),
-              const SizedBox(height: 12),
-              Text(
-                _prompt,
-                style: const TextStyle(
-                  fontSize: 15,
-                  height: 1.35,
-                  color: FluentzColors.navy,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
+            ),
+            Expanded(
+              child: AssessmentProgress(current: _step, total: _total),
+            ),
+          ],
         ),
         const SizedBox(height: 14),
-        Expanded(
-          child: _type == "mcq" ? _buildMcq() : _buildWriting(),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMcq() {
-    final entries = _options.entries.toList(); // A,B,C,D
-
-    return Column(
-      children: [
-        Expanded(
-          child: ListView.separated(
-            itemCount: entries.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (_, i) {
-              final key = entries[i].key.toString();
-              final value = entries[i].value.toString();
-              final selected = _selectedChoice == key;
-
-              return InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () => setState(() => _selectedChoice = key),
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? FluentzColors.lightBlue.withOpacity(0.18)
-                        : Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: selected
-                          ? FluentzColors.lightBlue
-                          : FluentzColors.navy.withOpacity(0.10),
-                    ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 28,
-                        height: 28,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? FluentzColors.lightBlue
-                              : FluentzColors.hotYellow,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          key,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          value,
-                          style: const TextStyle(
-                            color: FluentzColors.navy,
-                            fontWeight: FontWeight.w700,
-                            height: 1.3,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: ElevatedButton(
-            onPressed: _submitMcq,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: FluentzColors.navy,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          child: Container(
+            key: ValueKey(questionKey),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: FluentzColors.navy.withOpacity(0.10)),
+              boxShadow: [
+                BoxShadow(
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                  color: Colors.black.withOpacity(0.04),
+                )
+              ],
             ),
-            child: const Text(
-              "Submit",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildWriting() {
-    final wc = _countWords(_writingCtrl.text);
-
-    return Column(
-      children: [
-        Expanded(
-          child: _buildCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Write $_minWords–$_maxWords words (now: $wc)",
+                  "Question $_step",
                   style: TextStyle(
-                    color: FluentzColors.navy.withOpacity(0.70),
-                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: FluentzColors.navy.withOpacity(0.55),
+                    letterSpacing: 0.4,
                   ),
                 ),
-                const SizedBox(height: 10),
-                Expanded(
-                  child: TextField(
-                    controller: _writingCtrl,
-                    maxLines: null,
-                    expands: true,
-                    decoration: InputDecoration(
-                      hintText: "Write your essay here...",
-                      filled: true,
-                      fillColor: const Color(0xFFFBFBFC),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(
-                            color: FluentzColors.navy.withOpacity(0.10)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(
-                            color: FluentzColors.navy.withOpacity(0.10)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                            color: FluentzColors.lightBlue, width: 1.6),
-                      ),
-                    ),
-                  ),
-                ),
+                const SizedBox(height: 6),
+                _promptWidget(),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
+        Expanded(
+          child: ListView.separated(
+            itemCount: _options.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            itemBuilder: (_, i) {
+              final selected = _selectedIndex == i;
+              final isCorrectOption = (_correctIndex == i);
+
+              Color tileBorder = borderColor;
+              Color? fill;
+
+              if (_revealed) {
+                if (isCorrectOption) {
+                  tileBorder = Colors.green;
+                  fill = Colors.green.withOpacity(0.10);
+                }
+                if (selected && !isCorrectOption) {
+                  tileBorder = Colors.red;
+                  fill = Colors.red.withOpacity(0.10);
+                }
+              }
+
+              return AssessmentOptionTile(
+                text: _options[i],
+                selected: selected,
+                borderColor: tileBorder,
+                fillColor: fill, // ✅ widget must support this param
+                onTap: (_revealed || _loading)
+                    ? null
+                    : () => setState(() => _selectedIndex = i),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 10),
         SizedBox(
           width: double.infinity,
-          height: 52,
+          height: 54,
           child: ElevatedButton(
-            onPressed: _submitWriting,
+            onPressed: _loading
+                ? null
+                : (_revealed
+                ? (_lastWasCorrect ? null : _continueNext)
+                : (_selectedIndex == null ? null : _checkAnswer)),
             style: ElevatedButton.styleFrom(
               backgroundColor: FluentzColors.navy,
               foregroundColor: Colors.white,
+              disabledBackgroundColor: FluentzColors.navy.withOpacity(0.35),
+              disabledForegroundColor: Colors.white.withOpacity(0.9),
               elevation: 0,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
-            child: const Text(
-              "Submit writing",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+            child: Text(
+              _revealed ? (_lastWasCorrect ? "..." : "Continue") : "Check",
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
             ),
           ),
         ),
@@ -515,21 +512,21 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
   }
 
   Widget _buildResult() {
-    final r = _finalResult!;
-    final finalCefr = (r["final_cefr"] ?? "").toString();
-    final writingLevel = (r["writing_level"] ?? "").toString();
-    final coreEstimate = (r["core_estimate"] ?? "").toString();
-    final writingScore = (r["writing_score"] ?? "").toString();
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildCard(
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: FluentzColors.navy.withOpacity(0.10)),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                "✅ Assessment completed",
+                "Assessment results",
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
@@ -538,37 +535,84 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                "Final CEFR: $finalCefr",
+                "Level: ${_finalCefr.isEmpty ? "-" : _finalCefr}",
                 style: const TextStyle(
-                    fontWeight: FontWeight.w900, color: FluentzColors.navy),
+                  fontWeight: FontWeight.w900,
+                  color: FluentzColors.navy,
+                  fontSize: 16,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
-                "Core estimate: $coreEstimate",
-                style: TextStyle(color: FluentzColors.navy.withOpacity(0.75)),
+                "Score: $_score / $_total",
+                style: TextStyle(
+                  color: FluentzColors.navy.withOpacity(0.75),
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-              Text(
-                "Writing: $writingLevel (score $writingScore)",
-                style: TextStyle(color: FluentzColors.navy.withOpacity(0.75)),
-              ),
+              if (_savedLevel.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  "Saved level: $_savedLevel",
+                  style: TextStyle(
+                    color: FluentzColors.navy.withOpacity(0.65),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              if (_strengths.isNotEmpty) ...[
+                Text(
+                  "Strengths",
+                  style: TextStyle(
+                    color: FluentzColors.navy.withOpacity(0.75),
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children:
+                  _strengths.map((s) => _chip(_prettySkill(s))).toList(),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (_weaknesses.isNotEmpty) ...[
+                Text(
+                  "Needs practice",
+                  style: TextStyle(
+                    color: FluentzColors.navy.withOpacity(0.75),
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children:
+                  _weaknesses.map((w) => _chip(_prettySkill(w))).toList(),
+                ),
+              ],
             ],
           ),
         ),
         const Spacer(),
         SizedBox(
           width: double.infinity,
-          height: 52,
+          height: 54,
           child: ElevatedButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: _goToMatchingResults,
             style: ElevatedButton.styleFrom(
               backgroundColor: FluentzColors.navy,
               foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
             child: const Text(
-              "Back",
+              "Continue",
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
             ),
           ),

@@ -1,15 +1,14 @@
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 from sqlalchemy import select, desc
 from datetime import datetime, timedelta
-import json
-from .matching_service import get_recommendations
 from .connection import router as connection_router
 from .ws import router as ws_router
-
-
-
-
+import json
+from .matching_service import get_recommendations
+import uuid
+import shutil
 
 # NEW for stateless assessment
 import os
@@ -44,14 +43,19 @@ from .security import (
 )
 from .emailer import send_otp_email
 
-from .cefr import harder, easier, writing_score_to_cefr
-from .ai_test import make_mcq, make_writing_prompt, grade_writing
-
+from .ai_test import make_item, harder, easier
 
 app = FastAPI(title="Fluentz API")
-
 app.include_router(connection_router)
 app.include_router(ws_router)
+# =========================
+# Uploads (Profile Photos)
+# =========================
+UPLOAD_DIR = "uploads"
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+# Serve uploaded files
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
 OTP_EXPIRE_MINUTES = 10
 OTP_ATTEMPTS = 5
@@ -180,9 +184,6 @@ def verify_otp(payload: VerifyOtpIn, db: Session = Depends(get_db)):
 # =========================
 # Auth: Login
 # =========================
-# =========================
-# Auth: Login
-# =========================
 @app.post("/auth/login", response_model=LoginOut)
 def login(payload: LoginIn, db: Session = Depends(get_db)):
     user = db.execute(select(User).where(User.email == payload.email)).scalar_one_or_none()
@@ -193,7 +194,6 @@ def login(payload: LoginIn, db: Session = Depends(get_db)):
         raise HTTPException(status_code=403, detail="Email not verified")
 
     token = create_access_token(int(user.id), user.role)
-    print(user.full_name)
     return {
         "access_token": token,
         "role": user.role,
@@ -203,7 +203,6 @@ def login(payload: LoginIn, db: Session = Depends(get_db)):
 
     }
 
-from pydantic import BaseModel
 
 class MatchingRequest(BaseModel):
     user_id: int
@@ -243,6 +242,7 @@ def matching_recommend(payload: MatchingRequest, db: Session = Depends(get_db)):
         ]
     }
 
+
 # =========================
 # (Optional) Simple assessment submit (manual)
 # =========================
@@ -266,6 +266,27 @@ def submit_assessment(user_id: int, payload: SubmitAssessmentIn, db: Session = D
 
 
 # =========================
+# Profile: Upload Photo
+# =========================
+@app.post("/profile/upload-photo")
+async def upload_profile_photo(file: UploadFile = File(...)):
+    if not file.content_type or not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="File must be an image")
+
+    ext = os.path.splitext(file.filename or "")[1].lower()
+    if ext not in [".jpg", ".jpeg", ".png", ".webp"]:
+        ext = ".jpg"
+
+    filename = f"{uuid.uuid4().hex}{ext}"
+    path = os.path.join(UPLOAD_DIR, filename)
+
+    with open(path, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+
+    return {"photo_url": f"/uploads/{filename}"}
+
+
+# =========================
 # Profile: Complete
 # =========================
 @app.post("/profile/complete")
@@ -274,11 +295,9 @@ def complete_profile(payload: CompleteProfileIn, db: Session = Depends(get_db)):
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
-    # ✅ Correct flow: user must be verified first (profile BEFORE assessment)
     if user.onboarding_status not in ("verified", "profile_completed", "assessed"):
         raise HTTPException(status_code=400, detail="User must verify email first")
 
-    # Upsert learner_profile
     lp = db.execute(select(LearnerProfile).where(LearnerProfile.user_id == user.id)).scalar_one_or_none()
     if not lp:
         lp = LearnerProfile(
@@ -295,12 +314,10 @@ def complete_profile(payload: CompleteProfileIn, db: Session = Depends(get_db)):
         lp.short_description = payload.short_description
         lp.profile_photo_url = payload.profile_photo_url
 
-    # Reset languages/interests (MVP)
     db.query(UserLanguage).filter(UserLanguage.user_id == user.id).delete()
     db.query(UserInterest).filter(UserInterest.user_id == user.id).delete()
     db.flush()
 
-    # Languages
     db.add(UserLanguage(user_id=user.id, language_id=payload.native_language_id, type="native"))
 
     for lid in payload.fluent_language_ids:
@@ -317,11 +334,9 @@ def complete_profile(payload: CompleteProfileIn, db: Session = Depends(get_db)):
             proficiency_level=None
         ))
 
-    # Interests
     for iid in sorted(set(payload.interest_ids)):
         db.add(UserInterest(user_id=user.id, interest_id=iid))
 
-    # ✅ Only set profile_completed if not already assessed
     if user.onboarding_status != "assessed":
         user.onboarding_status = "profile_completed"
 
@@ -345,13 +360,9 @@ def list_interests(db: Session = Depends(get_db)):
 
 
 # ============================================================
-# ✅ AI Assessment (Option 1) — STATELESS, NO SESSION TABLES
+# AI Assessment — STATELESS, NO SESSION TABLES
 # ============================================================
 
-MAX_CORE_QUESTIONS = 8
-
-# Put this in your .env:
-# ASSESSMENT_SECRET=some-long-random-string
 ASSESSMENT_SECRET = os.getenv("ASSESSMENT_SECRET", "dev-secret-change-me")
 
 
@@ -383,6 +394,55 @@ def verify_json(token: str) -> dict:
         raise HTTPException(status_code=400, detail="Invalid or tampered token")
 
 
+def get_native_language_name(db: Session, user_id: int) -> str:
+    native_name = db.execute(
+        select(Language.name)
+        .join(UserLanguage, UserLanguage.language_id == Language.id)
+        .where(UserLanguage.user_id == user_id)
+        .where(UserLanguage.type == "native")
+        .limit(1)
+    ).scalar_one_or_none()
+
+    return native_name or "English"
+
+
+def summarize_strengths_weaknesses(skill_stats: dict):
+    """
+    Returns:
+      strengths: top 2 skills
+      weaknesses: bottom 2 skills (not overlapping)
+      table: list of dicts {skill, accuracy, seen, correct}
+    """
+    rows = []
+    skill_stats = skill_stats or {}
+    for skill, s in skill_stats.items():
+        try:
+            seen = int(s.get("seen", 0))
+            correct = int(s.get("correct", 0))
+        except Exception:
+            continue
+        if seen <= 0:
+            continue
+        acc = correct / max(seen, 1)
+        rows.append((skill, acc, seen, correct))
+
+    # best -> worst
+    rows.sort(key=lambda x: (x[1], x[2]), reverse=True)
+
+    strengths = [r[0] for r in rows[:2]]
+    weaknesses = [r[0] for r in rows[-2:]] if len(rows) >= 3 else []
+    weaknesses = [w for w in weaknesses if w not in strengths]
+
+    table = [
+        {"skill": skill, "accuracy": round(acc, 3), "seen": seen, "correct": correct}
+        for (skill, acc, seen, correct) in rows
+    ]
+    return strengths, weaknesses, table
+
+
+MAX_QUESTIONS = 15
+
+
 class AiAssessmentStartIn(BaseModel):
     user_id: int
     language_id: int
@@ -391,12 +451,7 @@ class AiAssessmentStartIn(BaseModel):
 class AiAssessmentAnswerIn(BaseModel):
     state_token: str
     answer_key: str
-    choice: str
-
-
-class AiAssessmentWritingIn(BaseModel):
-    state_token: str
-    text: str
+    choice_index: int  # 0..3
 
 
 @app.post("/assessment/ai/start")
@@ -404,7 +459,6 @@ def ai_assessment_start(payload: AiAssessmentStartIn, db: Session = Depends(get_
     user = db.execute(select(User).where(User.id == payload.user_id)).scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
-
     if user.onboarding_status != "profile_completed":
         raise HTTPException(status_code=400, detail="User must complete profile first")
 
@@ -412,17 +466,37 @@ def ai_assessment_start(payload: AiAssessmentStartIn, db: Session = Depends(get_
     if not lang:
         raise HTTPException(status_code=400, detail="Invalid language_id")
 
-    estimated = "B1"
-    step = 1
+    native_language = get_native_language_name(db, int(user.id))
 
-    q = make_mcq(lang.name, estimated)
+    estimated = "A1"
+    step = 1
+    recent_types = []
+
+    q = make_item(
+        lang.name,
+        estimated,
+        native_language=native_language,
+        recent_types=recent_types,
+        weak_areas=[],
+    )
+
+    # ✅ include meaning + reading etc
+    skill_stats = {
+        "vocab": {"seen": 0, "correct": 0},
+        "grammar": {"seen": 0, "correct": 0},
+        "reading": {"seen": 0, "correct": 0},
+        "meaning": {"seen": 0, "correct": 0},
+    }
 
     state_token = sign_json({
         "user_id": int(user.id),
         "language_id": int(lang.id),
         "step": step,
         "estimated": estimated,
-        "phase": "mcq",
+        "recent_types": [q["type"]],
+        "correct_streak": 0,
+        "wrong_streak": 0,
+        "skill_stats": skill_stats,
         "ts": int(datetime.utcnow().timestamp())
     })
 
@@ -430,13 +504,19 @@ def ai_assessment_start(payload: AiAssessmentStartIn, db: Session = Depends(get_
         "user_id": int(user.id),
         "language_id": int(lang.id),
         "step": step,
-        "correct": q["correct"]
+        "correct_index": int(q["correct_index"]),
+        "type": q["type"],
+        "level": estimated,
+        "skill": q.get("skill", "vocab"),  # ✅ add skill
     })
 
     return {
+        "done": False,
         "step": step,
-        "type": "mcq",
+        "total": MAX_QUESTIONS,
+        "type": q["type"],
         "target_cefr": estimated,
+        "skill": q.get("skill", "vocab"),
         "prompt": q["prompt"],
         "options": q["options"],
         "state_token": state_token,
@@ -444,13 +524,16 @@ def ai_assessment_start(payload: AiAssessmentStartIn, db: Session = Depends(get_
     }
 
 
-@app.post("/assessment/ai/answer-mcq")
+@app.post("/assessment/ai/answer")
 def ai_assessment_answer(payload: AiAssessmentAnswerIn, db: Session = Depends(get_db)):
     state = verify_json(payload.state_token)
     key = verify_json(payload.answer_key)
 
-    # token consistency
-    if key.get("user_id") != state.get("user_id") or key.get("language_id") != state.get("language_id") or key.get("step") != state.get("step"):
+    if (
+        key.get("user_id") != state.get("user_id")
+        or key.get("language_id") != state.get("language_id")
+        or key.get("step") != state.get("step")
+    ):
         raise HTTPException(status_code=400, detail="Token mismatch")
 
     user_id = int(state["user_id"])
@@ -458,89 +541,9 @@ def ai_assessment_answer(payload: AiAssessmentAnswerIn, db: Session = Depends(ge
     step = int(state["step"])
     estimated = str(state["estimated"])
 
-    lang = db.execute(select(Language).where(Language.id == language_id)).scalar_one_or_none()
-    if not lang:
-        raise HTTPException(status_code=400, detail="Invalid language_id")
-
-    correct = (key.get("correct") or "").strip()
-    choice = (payload.choice or "").strip()
-
-    is_correct = choice == correct
-    prev_feedback = "Correct ✅" if is_correct else f"Incorrect ❌. Correct answer is {correct}."
-
-    estimated = harder(estimated) if is_correct else easier(estimated)
-    next_step = step + 1
-
-    # done core -> writing prompt
-    if next_step > MAX_CORE_QUESTIONS:
-        wp = make_writing_prompt(lang.name, estimated)
-
-        next_state_token = sign_json({
-            "user_id": user_id,
-            "language_id": language_id,
-            "step": next_step,
-            "estimated": estimated,
-            "phase": "writing",
-            "ts": int(datetime.utcnow().timestamp())
-        })
-
-        return {
-            "done_core": True,
-            "type": "writing",
-            "target_cefr": estimated,
-            "prompt": wp["prompt"],
-            "limits": {"min_words": wp["min_words"], "max_words": wp["max_words"]},
-            "prev_feedback": prev_feedback,
-            "state_token": next_state_token
-        }
-
-    # otherwise next MCQ
-    q = make_mcq(lang.name, estimated)
-
-    next_state_token = sign_json({
-        "user_id": user_id,
-        "language_id": language_id,
-        "step": next_step,
-        "estimated": estimated,
-        "phase": "mcq",
-        "ts": int(datetime.utcnow().timestamp())
-    })
-
-    next_answer_key = sign_json({
-        "user_id": user_id,
-        "language_id": language_id,
-        "step": next_step,
-        "correct": q["correct"]
-    })
-
-    return {
-        "done_core": False,
-        "step": next_step,
-        "type": "mcq",
-        "target_cefr": estimated,
-        "prompt": q["prompt"],
-        "options": q["options"],
-        "prev_feedback": prev_feedback,
-        "state_token": next_state_token,
-        "answer_key": next_answer_key
-    }
-
-
-@app.post("/assessment/ai/submit-writing")
-def ai_assessment_submit_writing(payload: AiAssessmentWritingIn, db: Session = Depends(get_db)):
-    state = verify_json(payload.state_token)
-
-    if state.get("phase") != "writing":
-        raise HTTPException(status_code=400, detail="Not in writing phase")
-
-    user_id = int(state["user_id"])
-    language_id = int(state["language_id"])
-    estimated = str(state["estimated"])
-
     user = db.execute(select(User).where(User.id == user_id)).scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
-
     if user.onboarding_status != "profile_completed":
         raise HTTPException(status_code=400, detail="User must complete profile first")
 
@@ -548,39 +551,128 @@ def ai_assessment_submit_writing(payload: AiAssessmentWritingIn, db: Session = D
     if not lang:
         raise HTTPException(status_code=400, detail="Invalid language_id")
 
-    # regenerate prompt (stateless)
-    wp = make_writing_prompt(lang.name, estimated)
+    native_language = get_native_language_name(db, user_id)
 
-    g = grade_writing(lang.name, estimated, wp["prompt"], payload.text)
-    writing_score = int(g["score"])
-    writing_level = writing_score_to_cefr(writing_score)
+    choice_index = int(payload.choice_index)
+    if choice_index not in [0, 1, 2, 3]:
+        raise HTTPException(status_code=400, detail="choice_index must be 0..3")
 
-    cefr_order = ["A1", "A2", "B1", "B2", "C1", "C2"]
-    final_cefr = estimated
-    if cefr_order.index(writing_level) < cefr_order.index(final_cefr):
-        final_cefr = writing_level
+    correct_index = int(key.get("correct_index"))
+    is_correct = choice_index == correct_index
 
-    # map CEFR to your enum
-    saved_level = "beginner" if final_cefr in ("A1", "A2") else ("intermediate" if final_cefr in ("B1", "B2") else "advanced")
+    # -------------------------
+    # ✅ update skill stats
+    # -------------------------
+    skill = str(key.get("skill") or "vocab")
+    skill_stats = state.get("skill_stats") or {}
+    if not isinstance(skill_stats, dict):
+        skill_stats = {}
 
-    # save final result in existing table
-    db.add(LanguageAssessment(
-        user_id=user_id,
-        language_id=language_id,
-        level=saved_level,
-        score=writing_score
-    ))
+    if skill not in skill_stats or not isinstance(skill_stats.get(skill), dict):
+        skill_stats[skill] = {"seen": 0, "correct": 0}
 
-    user.onboarding_status = "assessed"
-    db.commit()
+    skill_stats[skill]["seen"] = int(skill_stats[skill].get("seen", 0)) + 1
+    if is_correct:
+        skill_stats[skill]["correct"] = int(skill_stats[skill].get("correct", 0)) + 1
+
+    # streaks
+    correct_streak = int(state.get("correct_streak", 0))
+    wrong_streak = int(state.get("wrong_streak", 0))
+
+    if is_correct:
+        correct_streak += 1
+        wrong_streak = 0
+    else:
+        wrong_streak += 1
+        correct_streak = 0
+
+    if correct_streak >= 2:
+        estimated = harder(estimated)
+        correct_streak = 0
+    elif wrong_streak >= 2:
+        estimated = easier(estimated)
+        wrong_streak = 0
+
+    next_step = step + 1
+
+    # finish
+    if next_step > MAX_QUESTIONS:
+        saved_level = "beginner" if estimated in ("A1", "A2") else (
+            "intermediate" if estimated in ("B1", "B2") else "advanced"
+        )
+
+        strengths, weaknesses, table = summarize_strengths_weaknesses(skill_stats)
+
+        db.add(LanguageAssessment(
+            user_id=user_id,
+            language_id=language_id,
+            level=saved_level,
+            score=MAX_QUESTIONS
+        ))
+        user.onboarding_status = "assessed"
+        db.commit()
+
+        return {
+            "done": True,
+            "final_cefr": estimated,
+            "saved_level": saved_level,
+            "score": MAX_QUESTIONS,
+            "total": MAX_QUESTIONS,
+            "strengths": strengths,
+            "weaknesses": weaknesses,
+            "skill_breakdown": table,
+            "message": "Assessment completed"
+        }
+
+    recent_types = state.get("recent_types", [])
+    if not isinstance(recent_types, list):
+        recent_types = []
+
+    q = make_item(
+        lang.name,
+        estimated,
+        native_language=native_language,
+        recent_types=recent_types[-2:],
+        weak_areas=[],
+    )
+
+    new_recent_types = (recent_types + [q["type"]])[-5:]
+
+    next_state_token = sign_json({
+        "user_id": user_id,
+        "language_id": language_id,
+        "step": next_step,
+        "estimated": estimated,
+        "recent_types": new_recent_types,
+        "correct_streak": correct_streak,
+        "wrong_streak": wrong_streak,
+        "skill_stats": skill_stats,  # ✅ keep stats in token
+        "ts": int(datetime.utcnow().timestamp())
+    })
+
+    next_answer_key = sign_json({
+        "user_id": user_id,
+        "language_id": language_id,
+        "step": next_step,
+        "correct_index": int(q["correct_index"]),
+        "type": q["type"],
+        "level": estimated,
+        "skill": q.get("skill", "vocab"),  # ✅ keep skill here too
+    })
 
     return {
-        "message": "Assessment completed",
-        "core_estimate": estimated,
-        "writing_score": writing_score,
-        "writing_level": writing_level,
-        "final_cefr": final_cefr,
-        "saved_level": saved_level,
-        "user_status": user.onboarding_status,
-        "feedback": g.get("feedback", "")
+        "done": False,
+        "prev_result": {
+            "is_correct": is_correct,
+            "correct_index": correct_index,
+        },
+        "step": next_step,
+        "total": MAX_QUESTIONS,
+        "type": q["type"],
+        "target_cefr": estimated,
+        "skill": q.get("skill", "vocab"),
+        "prompt": q["prompt"],
+        "options": q["options"],
+        "state_token": next_state_token,
+        "answer_key": next_answer_key
     }

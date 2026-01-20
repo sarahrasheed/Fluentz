@@ -72,7 +72,8 @@ class _SplashScreenState extends State<SplashScreen> {
                     height: 28,
                     child: CircularProgressIndicator(
                       strokeWidth: 3,
-                      valueColor: AlwaysStoppedAnimation(FluentzColors.hotYellow),
+                      valueColor:
+                      AlwaysStoppedAnimation(FluentzColors.hotYellow),
                     ),
                   ),
                 ),

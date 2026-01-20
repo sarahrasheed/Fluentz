@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/fluentz_colors.dart';
 import 'ai_assessment_screen.dart';
+import 'MatchingResultsScreen.dart';
 
 class AssessmentWelcomeScreen extends StatelessWidget {
   const AssessmentWelcomeScreen({
@@ -91,6 +92,15 @@ class AssessmentWelcomeScreen extends StatelessWidget {
                         userId: userId,
                         languageId: languageId,
                         languageName: languageName,
+                        onFinished: () {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  MatchingResultsScreen(userId: userId.toString(),userName:'' ,),
+                            ),
+                          );
+                        },
                       ),
                     ),
                   );

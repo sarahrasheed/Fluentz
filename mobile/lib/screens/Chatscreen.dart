@@ -784,7 +784,7 @@ class _ChatScreenState extends State<ChatDetailScreen>
   }
 
   Color errorColor(dynamic type) {
-    final t = type?.toString() ?? "";
+    final t = (type?.toString() ?? "").trim().toLowerCase();
     switch (t) {
       case "grammar":
         return Colors.redAccent.shade400;
@@ -1102,8 +1102,10 @@ class _ChatScreenState extends State<ChatDetailScreen>
     final isLocked = !isRevealed;
 
     // Roles
-    final isReceiverHere = widget.currentUserId == (msg["receiver_id"]?.toString() ?? "");
-    final isSenderHere = widget.currentUserId == (msg["sender_id"]?.toString() ?? "");
+    final isReceiverHere =
+        widget.currentUserId == (msg["receiver_id"]?.toString() ?? "");
+    final isSenderHere =
+        widget.currentUserId == (msg["sender_id"]?.toString() ?? "");
 
     // Peer hints
     final peerHints = (msg["peer_hints"] ?? []) as List;
@@ -1111,61 +1113,141 @@ class _ChatScreenState extends State<ChatDetailScreen>
         ? (msg["peer_hints_left"] ?? 2)
         : int.tryParse(msg["peer_hints_left"].toString()) ?? 2;
 
-    final words = text.split(RegExp(r'(\s+)'));
-    List<InlineSpan> spans = [];
+    // ---------- styles ----------
+    TextStyle normalStyle() => TextStyle(
+      color: Colors.white.withOpacity(0.92),
+      fontSize: 16,
+      height: 1.4,
+      shadows: const [
+        Shadow(
+          color: Colors.black26,
+          offset: Offset(0.5, 0.5),
+          blurRadius: 1,
+        )
+      ],
+    );
 
-    for (var w in words) {
-      final clean = w
-          .toLowerCase()
-          .replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
-      Map<String, dynamic>? err;
+    TextStyle highlightStyle(Map<String, dynamic> err) => TextStyle(
+      color: errorColor(err["type"]),
+      fontWeight: FontWeight.w800,
+      decoration: TextDecoration.underline,
+      decorationColor: Colors.white24,
+      decorationThickness: 2,
+      shadows: const [
+        Shadow(
+          color: Colors.black26,
+          offset: Offset(1, 1),
+          blurRadius: 2,
+        ),
+      ],
+    );
 
-      for (final e in errors) {
-        if ((e["word"]?.toString().toLowerCase() ?? "") == clean) {
-          err = Map<String, dynamic>.from(e);
-          break;
+    // ---------- build spans ----------
+    final List<InlineSpan> spans = [];
+
+    // Normalize errors to Map<String, dynamic>
+    final normErrors = errors
+        .whereType<Map>()
+        .map((e) => e.map((k, v) => MapEntry(k.toString(), v)))
+        .cast<Map<String, dynamic>>()
+        .toList();
+
+    // Collect ranged errors (start/end)
+    final ranged = <Map<String, dynamic>>[];
+    for (final e in normErrors) {
+      final s = e["start"];
+      final en = e["end"];
+      final si = (s is int) ? s : int.tryParse(s?.toString() ?? "");
+      final ei = (en is int) ? en : int.tryParse(en?.toString() ?? "");
+      if (si != null &&
+          ei != null &&
+          si >= 0 &&
+          ei > si &&
+          ei <= text.length) {
+        final copy = Map<String, dynamic>.from(e);
+        copy["start"] = si;
+        copy["end"] = ei;
+        copy["span"] = (copy["span"] ?? "").toString().isNotEmpty
+            ? copy["span"]
+            : text.substring(si, ei);
+        ranged.add(copy);
+      }
+    }
+
+    // If we have ranged errors -> highlight by character ranges
+    if (ranged.isNotEmpty) {
+      ranged.sort((a, b) {
+        final sa = a["start"] as int;
+        final sb = b["start"] as int;
+        if (sa != sb) return sa.compareTo(sb);
+        final ea = a["end"] as int;
+        final eb = b["end"] as int;
+        // longer first if same start
+        return eb.compareTo(ea);
+      });
+
+      int cursor = 0;
+      for (final err in ranged) {
+        final int start = err["start"] as int;
+        final int end = err["end"] as int;
+        if (start < cursor) continue;
+
+        if (cursor < start) {
+          spans.add(TextSpan(
+            text: text.substring(cursor, start),
+            style: normalStyle(),
+          ));
         }
+
+        spans.add(TextSpan(
+          text: text.substring(start, end),
+          recognizer: TapGestureRecognizer()
+            ..onTap = () => _onErrorTap(msg, err),
+          style: highlightStyle(err),
+        ));
+
+        cursor = end;
       }
 
-      if (err != null) {
-        spans.add(
-          TextSpan(
+      if (cursor < text.length) {
+        spans.add(TextSpan(
+          text: text.substring(cursor),
+          style: normalStyle(),
+        ));
+      }
+    } else {
+      // Fallback: old word matching (single-word only)
+      final words = text.split(RegExp(r'(\s+)'));
+      for (final w in words) {
+        final clean = w
+            .toLowerCase()
+            .replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
+
+        Map<String, dynamic>? err;
+        for (final e in normErrors) {
+          final ew = (e["word"] ?? e["span"] ?? "")
+              .toString()
+              .toLowerCase()
+              .replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
+          if (ew.isNotEmpty && ew == clean) {
+            err = Map<String, dynamic>.from(e);
+            break;
+          }
+        }
+
+        if (err != null) {
+          spans.add(TextSpan(
             text: w,
-            recognizer: TapGestureRecognizer()..onTap = () => _onErrorTap(msg, err!),
-            style: TextStyle(
-              color: errorColor(err["type"]),
-              fontWeight: FontWeight.w800,
-              decoration: TextDecoration.underline,
-              decorationColor: Colors.white24,
-              decorationThickness: 2,
-              shadows: const [
-                Shadow(
-                  color: Colors.black26,
-                  offset: Offset(1, 1),
-                  blurRadius: 2,
-                ),
-              ],
-            ),
-          ),
-        );
-      } else {
-        spans.add(
-          TextSpan(
+            recognizer: TapGestureRecognizer()
+              ..onTap = () => _onErrorTap(msg, err!),
+            style: highlightStyle(err),
+          ));
+        } else {
+          spans.add(TextSpan(
             text: w,
-            style: TextStyle(
-              color: Colors.white.withOpacity(0.92),
-              fontSize: 16,
-              height: 1.4,
-              shadows: const [
-                Shadow(
-                  color: Colors.black26,
-                  offset: Offset(0.5, 0.5),
-                  blurRadius: 1,
-                )
-              ],
-            ),
-          ),
-        );
+            style: normalStyle(),
+          ));
+        }
       }
     }
 
@@ -1191,378 +1273,374 @@ class _ChatScreenState extends State<ChatDetailScreen>
         );
       },
       child: Align(
-          alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-          child: GestureDetector(
-            onLongPress: () => _showMessageActions(context, msg),
-            child: Container(
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery.of(context).size.width * 0.82,
-                ),
-                margin: const EdgeInsets.symmetric(vertical: 7, horizontal: 12),
-                child: Column(
-                    crossAxisAlignment:
-                    isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-                    children: [
-                    // ✅ Retry attempt badge
-                    if (isRetryAttempt) ...[
-            Container(
-            margin: const EdgeInsets.only(bottom: 6),
-            padding:
-            const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.06),
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: Colors.white.withOpacity(0.08)),
+        alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+        child: GestureDetector(
+          onLongPress: () => _showMessageActions(context, msg),
+          child: Container(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width * 0.82,
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+            margin: const EdgeInsets.symmetric(vertical: 7, horizontal: 12),
+            child: Column(
+              crossAxisAlignment:
+              isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.refresh,
-                    size: 14, color: Colors.white70),
-                const SizedBox(width: 6),
-                Text(
-                  retryOf != null && retryOf.isNotEmpty
-                      ? "Retry attempt"
-                      : "Try again",
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.9),
-                    fontWeight: FontWeight.w800,
-                    fontSize: 11,
+                // ✅ Retry attempt badge
+                if (isRetryAttempt) ...[
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 6),
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.06),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: Colors.white.withOpacity(0.08)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.refresh,
+                            size: 14, color: Colors.white70),
+                        const SizedBox(width: 6),
+                        Text(
+                          retryOf != null && retryOf.isNotEmpty
+                              ? "Retry attempt"
+                              : "Try again",
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.9),
+                            fontWeight: FontWeight.w800,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOutCubic,
+                  padding:
+                  const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
+                  decoration: BoxDecoration(
+                    gradient: bubbleGradient,
+                    borderRadius: BorderRadius.only(
+                      topLeft: const Radius.circular(24),
+                      topRight: const Radius.circular(24),
+                      bottomLeft:
+                      isMe ? const Radius.circular(24) : const Radius.circular(8),
+                      bottomRight:
+                      isMe ? const Radius.circular(8) : const Radius.circular(24),
+                    ),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.06),
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.black54,
+                        blurRadius: 10,
+                        offset: Offset(3, 6),
+                      ),
+                      BoxShadow(
+                        color: Colors.white10,
+                        blurRadius: 2,
+                        offset: Offset(-1, -1),
+                      ),
+                    ],
+                  ),
+                  child: Directionality(
+                    textDirection: _dir(text),
+                    child: RichText(
+                      text: TextSpan(children: spans),
+                    ),
                   ),
                 ),
+
+                // ✅ Action buttons under message (educational)
+                if (totalErrors > 0 && isLocked) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      // Receiver asks sender for another sentence
+                      if (isReceiverHere && !isMe)
+                        _pillButton(
+                          icon: Icons.refresh,
+                          text: "Ask for another sentence",
+                          onTap: () {
+                            _send({
+                              "action": "request_retry_sentence",
+                              "payload": {"message_id": msg["_id"]}
+                            });
+                            _showLuxurySnack("✅ Request sent");
+                          },
+                        ),
+
+                      // Sender asks partner hint (manual)
+                      if (isSenderHere && isMe && peerHintsLeft > 0)
+                        _pillButton(
+                          icon: Icons.lightbulb_outline,
+                          text: "Ask partner hint ($peerHintsLeft)",
+                          onTap: () {
+                            _send({
+                              "action": "ask_peer_hint",
+                              "payload": {"message_id": msg["_id"]}
+                            });
+                            _showLuxurySnack("💬 Asking your partner for a hint…");
+                          },
+                        ),
+                    ],
+                  ),
+                ],
+
+                // ✅ Show peer hints (under bubble)
+                if (peerHints.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Colors.white.withOpacity(0.08)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text("💡 Hint",
+                            style: TextStyle(
+                                color: Colors.white.withOpacity(0.9),
+                                fontWeight: FontWeight.w800,
+                                fontSize: 12)),
+                        const SizedBox(height: 6),
+                        Text(
+                          peerHints.last["text"]?.toString() ?? "",
+                          style: TextStyle(
+                              color: Colors.white.withOpacity(0.85), height: 1.35),
+                        ),
+                      ],
+                    ),
+                  )
+                ],
+
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isCorrected || isRevealed)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 9, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.07),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.08),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.verified,
+                                size: 14,
+                                color: Colors.white.withOpacity(0.85)),
+                            const SizedBox(width: 6),
+                            Text(
+                              "Revealed",
+                              style: TextStyle(
+                                color: Colors.white.withOpacity(0.85),
+                                fontWeight: FontWeight.w700,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (createdAt.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        _formatTime(createdAt),
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.55),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      )
+                    ]
+                  ],
+                ),
+
+                // ✅ Corrected section
+                if (correctedText != null &&
+                    correctedText.trim().isNotEmpty &&
+                    isRevealed) ...[
+                  const SizedBox(height: 8),
+                  AnimatedOpacity(
+                    duration: const Duration(milliseconds: 260),
+                    opacity: 1,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.06),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Colors.white.withOpacity(0.08)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "✅ Corrected",
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.9),
+                              fontWeight: FontWeight.w800,
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Directionality(
+                            textDirection: _dir(correctedText),
+                            child: Text(
+                              correctedText,
+                              style: TextStyle(
+                                color: Colors.white.withOpacity(0.88),
+                                fontSize: 14,
+                                height: 1.35,
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // ✅ Receiver can ask sender for another example on the same rule ✅ NEW
+                  if (isReceiverHere && !isMe) ...[
+                    const SizedBox(height: 8),
+                    _pillButton(
+                      icon: Icons.menu_book,
+                      text: "Ask for another example",
+                      onTap: () {
+                        final ruleType =
+                        (msg["primary_rule_type"] ?? "grammar").toString();
+                        _send({
+                          "action": "receiver_request_example",
+                          "payload": {
+                            "message_id": msg["_id"],
+                            "rule_type": ruleType,
+                          }
+                        });
+                        _showLuxurySnack("📨 Example request sent");
+                      },
+                    ),
+                  ],
+                ],
+
+                // ✅ Explanation under corrected (if provided)
+                if (explanation != null && explanation.trim().isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Colors.white.withOpacity(0.08)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "🧠 Why",
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.9),
+                            fontWeight: FontWeight.w900,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          explanation,
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.85),
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
+                // ✅ Show received examples ✅ NEW
+                if (ruleExamples.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Colors.white.withOpacity(0.08)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "📘 Another example",
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.9),
+                            fontWeight: FontWeight.w900,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          ruleExamples.last["text"]?.toString() ?? "",
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.85),
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
+                // ✅ Show AI review for explanation (if available) ✅ NEW
+                if (aiReview is Map) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Colors.white.withOpacity(0.08)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "🤖 AI review",
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.9),
+                            fontWeight: FontWeight.w900,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          "Score: ${(aiReview["score"] ?? "").toString()}\n${(aiReview["feedback"] ?? "").toString()}",
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
-          ],
-
-      AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOutCubic,
-      padding:
-      const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
-      decoration: BoxDecoration(
-        gradient: bubbleGradient,
-        borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(24),
-          topRight: const Radius.circular(24),
-          bottomLeft:
-          isMe ? const Radius.circular(24) : const Radius.circular(8),
-          bottomRight:
-          isMe ? const Radius.circular(8) : const Radius.circular(24),
-        ),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.06),
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black54,
-            blurRadius: 10,
-            offset: Offset(3, 6),
-          ),
-          BoxShadow(
-            color: Colors.white10,
-            blurRadius: 2,
-            offset: Offset(-1, -1),
-          ),
-        ],
-      ),
-      child: Directionality(
-        textDirection: _dir(text),
-        child: RichText(
-          text: TextSpan(children: spans),
         ),
       ),
-    ),
-
-    // ✅ Action buttons under message (educational)
-    if (totalErrors > 0 && isLocked) ...[
-    const SizedBox(height: 8),
-    Wrap(
-    spacing: 8,
-    runSpacing: 8,
-    children: [
-    // Receiver asks sender for another sentence
-    if (isReceiverHere && !isMe)
-    _pillButton(
-    icon: Icons.refresh,
-    text: "Ask for another sentence",
-    onTap: () {
-
-    _send({
-    "action": "request_retry_sentence",
-    "payload": {"message_id": msg["_id"]}
-    });
-    _showLuxurySnack("✅ Request sent");
-    },
-    ),
-
-    // Sender asks partner hint (manual)
-    if (isSenderHere && isMe && peerHintsLeft > 0)
-    _pillButton(
-    icon: Icons.lightbulb_outline,
-    text: "Ask partner hint ($peerHintsLeft)",
-    onTap: () {
-
-    _send({
-    "action": "ask_peer_hint",
-    "payload": {"message_id": msg["_id"]}
-    });
-    _showLuxurySnack("💬 Asking your partner for a hint…");
-    },
-    ),
-    ],
-    ),
-    ],
-
-    // ✅ Show peer hints (under bubble)
-    if (peerHints.isNotEmpty) ...[
-    const SizedBox(height: 6),
-    Container(
-    padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-    color: Colors.white.withOpacity(0.05),
-    borderRadius: BorderRadius.circular(14),
-    border: Border.all(color: Colors.white.withOpacity(0.08)),
-    ),
-    child: Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-    Text("💡 Hint",
-    style: TextStyle(
-    color: Colors.white.withOpacity(0.9),
-    fontWeight: FontWeight.w800,
-    fontSize: 12)),
-    const SizedBox(height: 6),
-    Text(
-    peerHints.last["text"]?.toString() ?? "",
-    style: TextStyle(
-    color: Colors.white.withOpacity(0.85),
-    height: 1.35),
-    ),
-    ],
-    ),
-    )
-    ],
-
-    const SizedBox(height: 6),
-    Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-    if (isCorrected || isRevealed)
-    Container(
-    padding: const EdgeInsets.symmetric(
-    horizontal: 9, vertical: 4),
-    decoration: BoxDecoration(
-    color: Colors.white.withOpacity(0.07),
-    borderRadius: BorderRadius.circular(999),
-    border: Border.all(
-    color: Colors.white.withOpacity(0.08),
-    ),
-    ),
-    child: Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-    Icon(Icons.verified,
-    size: 14,
-    color: Colors.white.withOpacity(0.85)),
-    const SizedBox(width: 6),
-    Text(
-    "Revealed",
-    style: TextStyle(
-    color: Colors.white.withOpacity(0.85),
-    fontWeight: FontWeight.w700,
-    fontSize: 11,
-    ),
-    ),
-    ],
-    ),
-    ),
-    if (createdAt.isNotEmpty) ...[
-    const SizedBox(width: 8),
-    Text(
-    _formatTime(createdAt),
-    style: TextStyle(
-    color: Colors.white.withOpacity(0.55),
-    fontSize: 11,
-    fontWeight: FontWeight.w600,
-    ),
-    ),
-    ]
-    ],
-    ),
-
-    // ✅ Corrected section
-    if (correctedText != null &&
-    correctedText.trim().isNotEmpty &&
-    isRevealed) ...[
-    const SizedBox(height: 8),
-    AnimatedOpacity(
-    duration: const Duration(milliseconds: 260),
-    opacity: 1,
-    child: Container(
-    padding: const EdgeInsets.symmetric(
-    horizontal: 12, vertical: 10),
-    decoration: BoxDecoration(
-    color: Colors.white.withOpacity(0.06),
-    borderRadius: BorderRadius.circular(16),
-    border: Border.all(color: Colors.white.withOpacity(0.08)),
-    ),
-    child: Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-    Text(
-    "✅ Corrected",
-    style: TextStyle(
-    color: Colors.white.withOpacity(0.9),
-    fontWeight: FontWeight.w800,
-    fontSize: 12,
-    ),
-    ),
-    const SizedBox(height: 6),
-    Directionality(
-    textDirection: _dir(correctedText),
-    child: Text(
-    correctedText,
-    style: TextStyle(
-    color: Colors.white.withOpacity(0.88),
-    fontSize: 14,
-    height: 1.35,
-    ),
-    ),
-    )
-    ],
-    ),
-    ),
-    ),
-
-    // ✅ Receiver can ask sender for another example on the same rule ✅ NEW
-    if (isReceiverHere && !isMe) ...[
-    const SizedBox(height: 8),
-    _pillButton(
-    icon: Icons.menu_book,
-    text: "Ask for another example",
-    onTap: () {
-    final ruleType = (msg["primary_rule_type"] ?? "grammar").toString();
-    _send({
-    "action": "receiver_request_example",
-    "payload": {
-    "message_id": msg["_id"],
-    "rule_type": ruleType,
-    }
-    });
-    _showLuxurySnack("📨 Example request sent");
-    },
-    ),
-    ],
-
-
-    // ✅ Explanation under corrected (if provided)
-    if (explanation != null && explanation.trim().isNotEmpty) ...[
-    const SizedBox(height: 8),
-    Container(
-    padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-    color: Colors.white.withOpacity(0.05),
-    borderRadius: BorderRadius.circular(14),
-    border: Border.all(color: Colors.white.withOpacity(0.08)),
-    ),
-    child: Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-    Text(
-    "🧠 Why",
-    style: TextStyle(
-    color: Colors.white.withOpacity(0.9),
-    fontWeight: FontWeight.w900,
-    fontSize: 12,
-    ),
-    ),
-    const SizedBox(height: 6),
-    Text(
-    explanation,
-    style: TextStyle(
-    color: Colors.white.withOpacity(0.85),
-    height: 1.35,
-    ),
-    ),
-    ],
-    ),
-    ),
-    ],
-
-    // ✅ Show received examples ✅ NEW
-    if (ruleExamples.isNotEmpty) ...[
-    const SizedBox(height: 8),
-    Container(
-    padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-    color: Colors.white.withOpacity(0.05),
-    borderRadius: BorderRadius.circular(14),
-    border: Border.all(color: Colors.white.withOpacity(0.08)),
-    ),
-    child: Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-    Text(
-    "📘 Another example",
-    style: TextStyle(
-    color: Colors.white.withOpacity(0.9),
-    fontWeight: FontWeight.w900,
-    fontSize: 12,
-    ),
-    ),
-    const SizedBox(height: 6),
-    Text(
-    ruleExamples.last["text"]?.toString() ?? "",
-    style: TextStyle(
-    color: Colors.white.withOpacity(0.85),
-    height: 1.35,
-    ),
-    ),
-    ],
-    ),
-    ),
-    ],
-
-    // ✅ Show AI review for explanation (if available) ✅ NEW
-    if (aiReview is Map) ...[
-    const SizedBox(height: 8),
-    Container(
-    padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-    color: Colors.white.withOpacity(0.05),
-    borderRadius: BorderRadius.circular(14),
-    border: Border.all(color: Colors.white.withOpacity(0.08)),
-    ),
-    child: Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-    Text(
-    "🤖 AI review",
-    style: TextStyle(
-    color: Colors.white.withOpacity(0.9),
-    fontWeight: FontWeight.w900,
-    fontSize: 12,
-    ),
-    ),
-    const SizedBox(height: 6),
-    Text(
-    "Score: ${(aiReview["score"] ?? "").toString()}\n${(aiReview["feedback"] ?? "").toString()}",
-    ),
-
-    ],
-    ),
-    ),
-    ],
-
-    ],
-    ],
-    ),
-    ),
-    ),
-    ),
     );
   }
+
 
   // ================== BOTTOM SHEET ACTIONS ==================
   void _showMessageActions(BuildContext context, Map<String, dynamic> msg) {

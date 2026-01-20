@@ -1,12 +1,16 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../theme/fluentz_colors.dart';
 import '../widgets/auth_shell.dart';
 import '../widgets/auth_feedback.dart';
 import 'assessment_welcome_screen.dart';
+import 'register_screen.dart';
 
 class ProfileSetupScreen extends StatefulWidget {
   const ProfileSetupScreen({
@@ -23,19 +27,23 @@ class ProfileSetupScreen extends StatefulWidget {
 }
 
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
-  // Backend
   static const int _backendPort = 8000;
 
   // Form fields
   DateTime? _dob;
-  String? _gender; // "male" | "female" | "other"
-  final _photoUrlCtrl = TextEditingController();
+  String? _gender;
   final _bioCtrl = TextEditingController();
 
-  int? _nativeLanguageId; // required
-  int? _targetLanguageId; // required
-  final Set<int> _fluentLanguageIds = {}; // optional multi
-  final Set<int> _interestIds = {}; // multi bubbles
+  int? _nativeLanguageId;
+  int? _targetLanguageId;
+  final Set<int> _fluentLanguageIds = {};
+  final Set<int> _interestIds = {};
+
+  // Photo upload state
+  final _picker = ImagePicker();
+  Uint8List? _photoBytes; // for preview (web + mobile)
+  String? _uploadedPhotoUrl; // what we send to backend
+  bool _uploadingPhoto = false;
 
   // Meta data
   bool _loadingMeta = true;
@@ -52,14 +60,13 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
   @override
   void dispose() {
-    _photoUrlCtrl.dispose();
     _bioCtrl.dispose();
     super.dispose();
   }
 
   String _baseUrl() {
     if (kIsWeb) return "http://127.0.0.1:$_backendPort";
-    return "http://10.0.2.2:$_backendPort"; // Android emulator -> host
+    return "http://10.0.2.2:$_backendPort";
   }
 
   String _extractFastApiDetail(String body,
@@ -68,11 +75,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       final decoded = jsonDecode(body);
       if (decoded is Map && decoded["detail"] != null) {
         final detail = decoded["detail"];
-        // pydantic errors: {"detail":[{"msg":"..."}]}
         if (detail is List && detail.isNotEmpty) {
           final first = detail.first;
-          if (first is Map && first["msg"] != null)
+          if (first is Map && first["msg"] != null) {
             return first["msg"].toString();
+          }
           return detail.toString();
         }
         return detail.toString();
@@ -98,17 +105,20 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
       if (langsRes.statusCode != 200) {
         showAuthError(
-            context,
-            _extractFastApiDetail(langsRes.body,
-                fallback: "Failed to load languages."));
+          context,
+          _extractFastApiDetail(langsRes.body,
+              fallback: "Failed to load languages."),
+        );
         setState(() => _loadingMeta = false);
         return;
       }
+
       if (intsRes.statusCode != 200) {
         showAuthError(
-            context,
-            _extractFastApiDetail(intsRes.body,
-                fallback: "Failed to load interests."));
+          context,
+          _extractFastApiDetail(intsRes.body,
+              fallback: "Failed to load interests."),
+        );
         setState(() => _loadingMeta = false);
         return;
       }
@@ -152,8 +162,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _loadingMeta = false);
-      showAuthError(
-          context, "Cannot reach server. Make sure backend is running.");
+      showAuthError(context, "Cannot reach server. Make sure backend is running.");
     }
   }
 
@@ -196,8 +205,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide:
-            const BorderSide(color: FluentzColors.lightBlue, width: 1.6),
+        borderSide: const BorderSide(color: FluentzColors.lightBlue, width: 1.6),
       ),
     );
   }
@@ -222,10 +230,98 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     });
   }
 
+  void _goBackToRegister() {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const RegisterScreen()),
+          (route) => false,
+    );
+  }
+
+  // ----------------------------
+  // PHOTO PICK + UPLOAD
+  // ----------------------------
+  Future<void> _pickAndUploadPhoto() async {
+    if (_uploadingPhoto || _submitting) return;
+
+    try {
+      final XFile? picked = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80, // compress
+      );
+
+      if (picked == null) return;
+
+      // Preview bytes (works on web and mobile)
+      final bytes = await picked.readAsBytes();
+      setState(() {
+        _photoBytes = bytes;
+        _uploadingPhoto = true;
+      });
+
+      final uri = Uri.parse("${_baseUrl()}/profile/upload-photo");
+      final req = http.MultipartRequest("POST", uri);
+
+      // Field name "file" (match backend)
+      req.files.add(
+        http.MultipartFile.fromBytes(
+          "file",
+          bytes,
+          filename: picked.name,
+          contentType: MediaType("image", _inferImageSubtype(picked.name)),
+        ),
+      );
+
+      final streamed = await req.send();
+      final resp = await http.Response.fromStream(streamed);
+
+      if (!mounted) return;
+
+      if (resp.statusCode == 200 || resp.statusCode == 201) {
+        final data = jsonDecode(resp.body);
+        final url = (data is Map ? (data["photo_url"] ?? data["url"]) : null)
+            ?.toString();
+
+        if (url == null || url.trim().isEmpty) {
+          showAuthError(context, "Upload succeeded but server didn't return photo_url.");
+          setState(() => _uploadingPhoto = false);
+          return;
+        }
+
+        // If server returns relative like "/uploads/x.jpg", make it absolute for display
+        final finalUrl = url.startsWith("http") ? url : "${_baseUrl()}$url";
+
+        setState(() {
+          _uploadedPhotoUrl = finalUrl;
+          _uploadingPhoto = false;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Photo uploaded")),
+        );
+        return;
+      }
+
+      showAuthError(context,
+          _extractFastApiDetail(resp.body, fallback: "Failed to upload photo."));
+    } catch (_) {
+      if (!mounted) return;
+      showAuthError(context, "Failed to pick/upload photo.");
+    } finally {
+      if (mounted) setState(() => _uploadingPhoto = false);
+    }
+  }
+
+  String _inferImageSubtype(String filename) {
+    final lower = filename.toLowerCase();
+    if (lower.endsWith(".png")) return "png";
+    if (lower.endsWith(".webp")) return "webp";
+    if (lower.endsWith(".gif")) return "gif";
+    return "jpeg";
+  }
+
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
 
-    // Required: native + target (1 each)
     if (_nativeLanguageId == null) {
       showAuthError(context, "Please select your native language.");
       return;
@@ -234,8 +330,10 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       showAuthError(context, "Please select your target language.");
       return;
     }
-
-    // Keep DOB + gender on this page. (Often backend expects them.)
+    if (_nativeLanguageId == _targetLanguageId) {
+      showAuthError(context, "Target language must be different from your native language.");
+      return;
+    }
     if (_dob == null) {
       showAuthError(context, "Please select your date of birth.");
       return;
@@ -244,14 +342,19 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       showAuthError(context, "Please select your gender.");
       return;
     }
-
-    // Optional but nice
-    final bio = _bioCtrl.text.trim();
-    if (bio.isNotEmpty && bio.length < 10) {
-      showAuthError(
-          context, "Your bio is too short. Write a bit more (10+ characters).");
+    if (_uploadingPhoto) {
+      showAuthError(context, "Please wait, your photo is still uploading.");
       return;
     }
+
+    final bio = _bioCtrl.text.trim();
+    if (bio.isNotEmpty && bio.length < 10) {
+      showAuthError(context, "Your bio is too short. Write a bit more (10+ characters).");
+      return;
+    }
+
+    _fluentLanguageIds.remove(_nativeLanguageId);
+    _fluentLanguageIds.remove(_targetLanguageId);
 
     setState(() => _submitting = true);
 
@@ -262,10 +365,10 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         "date_of_birth": _fmtDob(_dob),
         "gender": _gender,
         "short_description": bio,
-        "profile_photo_url": _photoUrlCtrl.text.trim(),
+        "profile_photo_url": _uploadedPhotoUrl,
         "native_language_id": _nativeLanguageId,
         "fluent_language_ids": _fluentLanguageIds.toList(),
-        "target_language_ids": [_targetLanguageId], // exactly 1
+        "target_language_ids": [_targetLanguageId],
         "interest_ids": _interestIds.toList(),
       };
 
@@ -298,8 +401,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           _extractFastApiDetail(res.body, fallback: "Profile setup failed."));
     } catch (_) {
       if (!mounted) return;
-      showAuthError(
-          context, "Cannot reach server. Make sure backend is running.");
+      showAuthError(context, "Cannot reach server. Make sure backend is running.");
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -307,228 +409,259 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AuthShell(
-      title: "Complete your profile",
-      subtitle: "Tell us a bit about you so we can personalize your learning.",
-      child: _loadingMeta
-          ? const Center(
-              child: Padding(
-                padding: EdgeInsets.only(top: 18),
-                child: CircularProgressIndicator(),
-              ),
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // DOB + Gender
-                Row(
+    return Scaffold(
+      backgroundColor: FluentzColors.lightYellow,
+      appBar: AppBar(
+        backgroundColor: FluentzColors.lightYellow,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: FluentzColors.navy),
+          onPressed: _submitting ? null : _goBackToRegister,
+        ),
+        title: const Text(
+          "Profile setup",
+          style: TextStyle(color: FluentzColors.navy, fontWeight: FontWeight.w900),
+        ),
+      ),
+      body: SafeArea(
+        child: AuthShell(
+          title: "Complete your profile",
+          subtitle: "Tell us a bit about you so we can personalize your learning.",
+          child: _loadingMeta
+              ? const Center(
+            child: Padding(
+              padding: EdgeInsets.only(top: 18),
+              child: CircularProgressIndicator(),
+            ),
+          )
+              : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Photo picker
+              Center(
+                child: Column(
                   children: [
-                    Expanded(
-                      child: InkWell(
-                        onTap: _pickDob,
-                        borderRadius: BorderRadius.circular(14),
-                        child: InputDecorator(
-                          decoration:
-                              _dec("Date of birth", Icons.cake_outlined),
-                          child: Text(
-                            _fmtDob(_dob),
-                            style: TextStyle(
-                              color: _dob == null
-                                  ? FluentzColors.navy.withOpacity(0.55)
-                                  : FluentzColors.navy,
-                              fontWeight: FontWeight.w700,
-                            ),
+                    CircleAvatar(
+                      radius: 42,
+                      backgroundColor: Colors.white,
+                      backgroundImage: _photoBytes != null
+                          ? MemoryImage(_photoBytes!)
+                          : (_uploadedPhotoUrl != null
+                          ? NetworkImage(_uploadedPhotoUrl!) as ImageProvider
+                          : null),
+                      child: (_photoBytes == null && _uploadedPhotoUrl == null)
+                          ? Icon(Icons.person, size: 44, color: FluentzColors.navy.withOpacity(0.6))
+                          : null,
+                    ),
+                    const SizedBox(height: 10),
+                    TextButton(
+                      onPressed: (_submitting || _uploadingPhoto) ? null : _pickAndUploadPhoto,
+                      child: _uploadingPhoto
+                          ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                          : const Text(
+                        "Upload profile photo",
+                        style: TextStyle(fontWeight: FontWeight.w900),
+                      ),
+                    ),
+                    if (_uploadedPhotoUrl != null)
+                      Text(
+                        "Uploaded",
+                        style: TextStyle(
+                          color: FluentzColors.navy.withOpacity(0.65),
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 14),
+
+              // DOB + Gender
+              Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      onTap: _pickDob,
+                      borderRadius: BorderRadius.circular(14),
+                      child: InputDecorator(
+                        decoration: _dec("Date of birth", Icons.cake_outlined),
+                        child: Text(
+                          _fmtDob(_dob),
+                          style: TextStyle(
+                            color: _dob == null
+                                ? FluentzColors.navy.withOpacity(0.55)
+                                : FluentzColors.navy,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        value: _gender,
-                        decoration: _dec("Gender", Icons.person_outline),
-                        items: const [
-                          DropdownMenuItem(value: "male", child: Text("Male")),
-                          DropdownMenuItem(
-                              value: "female", child: Text("Female")),
-                          DropdownMenuItem(
-                              value: "other", child: Text("Other")),
-                        ],
-                        onChanged: (v) => setState(() => _gender = v),
-                      ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      value: _gender, // ✅ FIXED (was initialValue)
+                      decoration: _dec("Gender", Icons.person_outline),
+                      items: const [
+                        DropdownMenuItem(value: "male", child: Text("Male")),
+                        DropdownMenuItem(value: "female", child: Text("Female")),
+                        DropdownMenuItem(value: "other", child: Text("Other")),
+                      ],
+                      onChanged: (v) => setState(() => _gender = v),
                     ),
-                  ],
-                ),
-
-                const SizedBox(height: 12),
-
-                // Photo + Bio
-                TextField(
-                  controller: _photoUrlCtrl,
-                  decoration: _dec(
-                      "Profile photo URL (optional)", Icons.image_outlined,
-                      hint: "https://..."),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _bioCtrl,
-                  minLines: 3,
-                  maxLines: 5,
-                  decoration: _dec("Bio (optional)", Icons.edit_outlined,
-                      hint: "A short description about you..."),
-                ),
-
-                const SizedBox(height: 18),
-
-                const Text(
-                  "Languages",
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: FluentzColors.navy,
                   ),
+                ],
+              ),
+
+              const SizedBox(height: 12),
+
+              TextField(
+                controller: _bioCtrl,
+                minLines: 3,
+                maxLines: 5,
+                decoration: _dec(
+                  "Bio (optional)",
+                  Icons.edit_outlined,
+                  hint: "A short description about you...",
                 ),
-                const SizedBox(height: 10),
+              ),
 
-                // Native (required)
-                DropdownButtonFormField<int>(
-                  value: _nativeLanguageId,
-                  decoration: _dec(
-                      "Native language (required)", Icons.language_outlined),
-                  items: _languages
-                      .map((l) => DropdownMenuItem<int>(
-                            value: l.id,
-                            child: Text(l.name),
-                          ))
-                      .toList(),
-                  onChanged: (v) => setState(() => _nativeLanguageId = v),
+              const SizedBox(height: 18),
+
+              const Text(
+                "Languages",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  color: FluentzColors.navy,
                 ),
+              ),
+              const SizedBox(height: 10),
 
-                const SizedBox(height: 12),
+              DropdownButtonFormField<int>(
+                value: _nativeLanguageId, // ✅ FIXED (was initialValue)
+                decoration: _dec("Native language (required)", Icons.language_outlined),
+                items: _languages
+                    .map((l) => DropdownMenuItem<int>(value: l.id, child: Text(l.name)))
+                    .toList(),
+                onChanged: (v) => setState(() => _nativeLanguageId = v),
+              ),
 
-                // Target (required) (exactly 1)
-                DropdownButtonFormField<int>(
-                  value: _targetLanguageId,
-                  decoration:
-                      _dec("Target language (required)", Icons.flag_outlined),
-                  items: _languages
-                      .map((l) => DropdownMenuItem<int>(
-                            value: l.id,
-                            child: Text(l.name),
-                          ))
-                      .toList(),
-                  onChanged: (v) => setState(() => _targetLanguageId = v),
+              const SizedBox(height: 12),
+
+              DropdownButtonFormField<int>(
+                value: _targetLanguageId, // ✅ FIXED (was initialValue)
+                decoration: _dec("Target language (required)", Icons.flag_outlined),
+                items: _languages
+                    .map((l) => DropdownMenuItem<int>(value: l.id, child: Text(l.name)))
+                    .toList(),
+                onChanged: (v) => setState(() => _targetLanguageId = v),
+              ),
+
+              const SizedBox(height: 14),
+
+              Text(
+                "Fluent languages (optional)",
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: FluentzColors.navy.withOpacity(0.85),
                 ),
+              ),
+              const SizedBox(height: 10),
 
-                const SizedBox(height: 14),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: _languages
+                    .where((l) => l.id != _nativeLanguageId && l.id != _targetLanguageId)
+                    .map((l) {
+                  final selected = _fluentLanguageIds.contains(l.id);
+                  return FilterChip(
+                    label: Text(l.name),
+                    selected: selected,
+                    onSelected: (_) => _toggleFluent(l.id),
+                    selectedColor: FluentzColors.lightBlue.withOpacity(0.25),
+                    checkmarkColor: FluentzColors.navy,
+                    labelStyle: const TextStyle(
+                      color: FluentzColors.navy,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    side: BorderSide(color: FluentzColors.navy.withOpacity(0.12)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+                    backgroundColor: Colors.white,
+                  );
+                }).toList(),
+              ),
 
-                Text(
-                  "Fluent languages (optional)",
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: FluentzColors.navy.withOpacity(0.85),
-                  ),
+              const SizedBox(height: 18),
+
+              const Text(
+                "Interests",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  color: FluentzColors.navy,
                 ),
-                const SizedBox(height: 10),
+              ),
+              const SizedBox(height: 10),
 
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: _languages.map((l) {
-                    final selected = _fluentLanguageIds.contains(l.id);
-                    return FilterChip(
-                      label: Text(l.name),
-                      selected: selected,
-                      onSelected: (_) => _toggleFluent(l.id),
-                      selectedColor: FluentzColors.lightBlue.withOpacity(0.25),
-                      checkmarkColor: FluentzColors.navy,
-                      labelStyle: TextStyle(
-                        color: FluentzColors.navy,
-                        fontWeight: FontWeight.w800,
-                      ),
-                      side: BorderSide(
-                          color: FluentzColors.navy.withOpacity(0.12)),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(999)),
-                      backgroundColor: Colors.white,
-                    );
-                  }).toList(),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: _interests.map((it) {
+                  final selected = _interestIds.contains(it.id);
+                  return FilterChip(
+                    label: Text(it.name),
+                    selected: selected,
+                    onSelected: (_) => _toggleInterest(it.id),
+                    selectedColor: FluentzColors.hotYellow.withOpacity(0.28),
+                    checkmarkColor: FluentzColors.navy,
+                    labelStyle: const TextStyle(
+                      color: FluentzColors.navy,
+                      fontWeight: FontWeight.w900,
+                    ),
+                    side: BorderSide(color: FluentzColors.navy.withOpacity(0.12)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+                    backgroundColor: Colors.white,
+                  );
+                }).toList(),
+              ),
+
+              const SizedBox(height: 22),
+
+              ElevatedButton(
+                onPressed: (_submitting || _uploadingPhoto) ? null : _submit,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: FluentzColors.navy,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  elevation: 0,
                 ),
-
-                const SizedBox(height: 18),
-
-                const Text(
-                  "Interests",
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: FluentzColors.navy,
-                  ),
+                child: _submitting
+                    ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                )
+                    : const Text(
+                  "Save & continue",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  "Select as many as you like.",
-                  style: TextStyle(color: FluentzColors.navy.withOpacity(0.7)),
-                ),
-                const SizedBox(height: 10),
-
-                // Interests as bubbles
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: _interests.map((it) {
-                    final selected = _interestIds.contains(it.id);
-                    return FilterChip(
-                      label: Text(it.name),
-                      selected: selected,
-                      onSelected: (_) => _toggleInterest(it.id),
-                      selectedColor: FluentzColors.hotYellow.withOpacity(0.28),
-                      checkmarkColor: FluentzColors.navy,
-                      labelStyle: const TextStyle(
-                        color: FluentzColors.navy,
-                        fontWeight: FontWeight.w900,
-                      ),
-                      side: BorderSide(
-                          color: FluentzColors.navy.withOpacity(0.12)),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(999)),
-                      backgroundColor: Colors.white,
-                    );
-                  }).toList(),
-                ),
-
-                const SizedBox(height: 22),
-
-                ElevatedButton(
-                  onPressed: _submitting ? null : _submit,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: FluentzColors.navy,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                    elevation: 0,
-                  ),
-                  child: _submitting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white),
-                        )
-                      : const Text(
-                          "Save & continue",
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w900),
-                        ),
-                ),
-              ],
-            ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
 
-// Simple models for meta endpoints
 class _Lang {
   final int id;
   final String code;
