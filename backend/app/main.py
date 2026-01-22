@@ -9,6 +9,8 @@ import json
 from .matching_service import get_recommendations
 import uuid
 import shutil
+from dotenv import load_dotenv
+load_dotenv(dotenv_path=r"C:\Users\hp\Desktop\Fluentz\backend\.env", override=True)
 
 # NEW for stateless assessment
 import os

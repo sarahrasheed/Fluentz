@@ -9,6 +9,12 @@ EMAIL_USER = os.getenv("EMAIL_USER")
 EMAIL_PASSWORD = os.getenv("EMAIL_PASSWORD")
 EMAIL_FROM_NAME = os.getenv("EMAIL_FROM_NAME", "Fluentz")
 
+print("SMTP HOST:", EMAIL_HOST)
+print("SMTP PORT:", EMAIL_PORT)
+print("SMTP USER:", EMAIL_USER)
+print("SMTP PASS set?:", bool(EMAIL_PASSWORD))
+
+
 def send_otp_email(to_email: str, otp: str):
     msg = MIMEMultipart("alternative")
     msg["From"] = f"{EMAIL_FROM_NAME} <{EMAIL_USER}>"
