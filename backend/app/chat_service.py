@@ -2,7 +2,6 @@ from datetime import datetime
 from .mongo import db
 from .json_fix import fix_json
 from openai import OpenAI
-import os
 import json
 import re
 from typing import Any, Dict, List
@@ -12,16 +11,14 @@ LANG_MAP = {
     "ar": "Arabic",
     "fr": "French",
     "es": "Spanish",
-    "de": "German"
+    "de": "German",
 }
 
 client = OpenAI(api_key="REMOVED_OPENAI_KEY")
 
 
-
 messages_collection = db["chat"]
 
-# ... (rest stays the same)
 
 def _out_text(res) -> str:
     t = getattr(res, "output_text", None)
@@ -55,7 +52,7 @@ TEXT:
         return "en"
 
 
-async def analyze_text(text: str, target_language="English"):
+async def analyze_text(text: str, target_language: str = "English") -> Dict[str, Any]:
     prompt = f"""
 You are a {target_language} grammar checker.
 
@@ -99,39 +96,40 @@ TEXT:
     if not isinstance(errors, list):
         errors = []
 
-    # Minimal mapping (بدون attach_positions هنا عشان نختصر)
     for e in errors:
         t = (e.get("type") or "grammar").strip().lower()
         if t not in categorized:
             t = "grammar"
-        categorized[t].append({
-            "word": (e.get("span") or "").strip(),
-            "span": (e.get("span") or "").strip(),
-            "start": e.get("start"),
-            "end": e.get("end"),
-            "replacement": (e.get("replacement") or "").strip(),
-            "type": t,
-            "message": (e.get("message") or "").strip(),
-        })
+        categorized[t].append(
+            {
+                "word": (e.get("span") or "").strip(),
+                "span": (e.get("span") or "").strip(),
+                "start": e.get("start"),
+                "end": e.get("end"),
+                "replacement": (e.get("replacement") or "").strip(),
+                "type": t,
+                "message": (e.get("message") or "").strip(),
+            }
+        )
 
     return {
         "corrected": data.get("corrected", text),
         **categorized,
-        "status": "correct" if len(errors) == 0 else "faulty"
+        "status": "correct" if len(errors) == 0 else "faulty",
     }
 
 
-async def precheck_message(payload: dict):
+async def precheck_message(payload: dict) -> Dict[str, Any]:
     text = payload["text"]
     lang = await detect_language(text)
     lang_name = LANG_MAP.get(lang, "English")
     analysis = await analyze_text(text, lang_name)
 
     total_errors = (
-        len(analysis["grammar"]) +
-        len(analysis["spelling"]) +
-        len(analysis["punctuation"]) +
-        len(analysis["word_choice"])
+        len(analysis["grammar"])
+        + len(analysis["spelling"])
+        + len(analysis["punctuation"])
+        + len(analysis["word_choice"])
     )
 
     return {
@@ -146,11 +144,12 @@ async def precheck_message(payload: dict):
             "word_choice": analysis["word_choice"],
         },
         "total_errors": total_errors,
+        # ✅ خلي status متوافق مع websocket: clean / has_errors
         "status": "clean" if total_errors == 0 else "has_errors",
     }
 
 
-async def review_explanation(explanation: str, target_language="English"):
+async def review_explanation(explanation: str, target_language: str = "English") -> Dict[str, Any]:
     prompt = f"""
 You are an AI reviewer for language-learning explanations in {target_language}.
 Return ONLY JSON:
@@ -169,9 +168,16 @@ TEXT:
     except Exception:
         return {"approved": True, "score": 70, "issues": [], "feedback": "Looks ok."}
 
-async def save_message(payload: dict):
+
+async def save_message(payload: dict) -> dict:
     text = payload["text"]
     pre = await precheck_message(payload)
+
+    # ✅ compute totals + flags ONCE and STORE in chat document
+    total_err = int(pre.get("total_errors") or 0)
+    has_errors = total_err > 0
+    is_correct = total_err == 0
+    has_errors_text = "has error" if has_errors else "no error"
 
     allowed_optional_fields = [
         "message_type",
@@ -180,7 +186,7 @@ async def save_message(payload: dict):
         "explanation",
         "peer_hints_left",
         "peer_hints",
-        "session_id",  # ✅ NEW
+        "session_id",
     ]
     extra = {k: payload[k] for k in allowed_optional_fields if k in payload}
 
@@ -209,7 +215,16 @@ async def save_message(payload: dict):
         "sender_hints_left": payload.get("sender_hints_left", 2),
         "peer_hints_left": payload.get("peer_hints_left", 2),
         "learning_state": payload.get("learning_state", "locked"),
+
+        # ✅ FLAGS STORED IN DB (chat)
+        "total_errors": total_err,
+        "has_errors": has_errors,
+        "has_errors_text": has_errors_text,
+        "is_correct": is_correct,
+
+        # ✅ timestamps
         "created_at": datetime.utcnow().isoformat(),
+        "updated_at": datetime.utcnow().isoformat(),
 
         **extra,
     }
@@ -217,55 +232,3 @@ async def save_message(payload: dict):
     res = await messages_collection.insert_one(message)
     message["_id"] = res.inserted_id
     return fix_json(message)
-
-
-async def review_explanation(explanation: str, target_language="English"):
-    prompt = f"""
-You are an AI reviewer for language-learning explanations in {target_language}.
-Return ONLY JSON:
-{{"approved": true, "score": 0, "issues": [], "feedback": ""}}
-
-TEXT:
-{explanation}
-"""
-    try:
-        res = client.responses.create(model="gpt-4.1-mini", input=prompt)
-        raw = _out_text(res)
-        match = re.search(r"\{[\s\S]*\}", raw)
-        if not match:
-            return {"approved": True, "score": 70, "issues": [], "feedback": "Looks ok."}
-        return json.loads(match.group(0))
-    except Exception:
-        return {"approved": True, "score": 70, "issues": [], "feedback": "Looks ok."}
-
-
-
-async def precheck_message(payload: dict):
-    text = payload["text"]
-    lang = await detect_language(text)
-    lang_name = LANG_MAP.get(lang, "English")
-    analysis = await analyze_text(text, lang_name)
-
-    total_errors = (
-        len(analysis["grammar"]) +
-        len(analysis["spelling"]) +
-        len(analysis["punctuation"]) +
-        len(analysis["word_choice"])
-    )
-
-    return {
-        "language": lang,
-        "language_name": lang_name,
-        "text": text,
-        "corrected": analysis["corrected"],
-        "errors": {
-            "grammar": analysis["grammar"],
-            "spelling": analysis["spelling"],
-            "punctuation": analysis["punctuation"],
-            "word_choice": analysis["word_choice"],
-        },
-        "total_errors": total_errors,
-        "status": "clean" if total_errors == 0 else "has_errors",
-    }
-
-

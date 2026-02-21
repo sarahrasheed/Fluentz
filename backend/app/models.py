@@ -108,3 +108,15 @@ class ConnectionRequestIn(BaseModel):
 class ConnectionResponseIn(BaseModel):
     request_id: str
     action: str  # accept / reject
+
+class AnswerOnePayload(BaseModel):
+        question_id: str
+        answer: str
+
+
+class SubmitResponse(BaseModel):
+    points_gained: int
+    total_points: int
+    streak: int
+    correct_count: int
+    total_questions: int
