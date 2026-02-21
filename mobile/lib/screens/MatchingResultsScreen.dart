@@ -2,13 +2,16 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-
+import 'daily_challenge_screen.dart';
 import 'incoming_requests_screen.dart';
 import '../services/connection_service.dart';
 import '../theme/fluentz_colors.dart';
 import '../widgets/auth_feedback.dart';
 import 'chat.dart';
 import 'fluentz_bottom_nav.dart';
+import 'package:provider/provider.dart';
+
+import '/providers/daily_challenge_provider.dart';
 
 class MatchingResultsScreen extends StatefulWidget {
   final String userId;
@@ -250,6 +253,18 @@ class _MatchingResultsScreenState extends State<MatchingResultsScreen> {
               context,
               MaterialPageRoute(
                 builder: (_) => ChatScreen(currentUserId: connectedUserId),
+              ),
+            );
+          } else if (i == 2) {
+            final uid = connectedUserId;
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ChangeNotifierProvider(
+                  create: (_) => DailyChallengeProvider(userId: uid)..loadChallenge(),
+                  child: const DailyChallengeScreen(),
+                ),
               ),
             );
           }

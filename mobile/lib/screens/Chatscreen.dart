@@ -9,6 +9,7 @@ import 'PrimaryPillButton.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import'package:mobile/utils/sfx.dart';
 import 'package:mobile/theme/fluentz_colors.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:web_socket_channel/io.dart';
@@ -134,6 +135,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
         // ================== SESSION FEEDBACK (pair learning) ✅ NEW ==================
         if (action == "session_feedback" && payload is Map) {
           setState(() {
+             Sfx.pop();
+            HapticFeedback.mediumImpact();
             _sessionFeedback = Map<String, dynamic>.from(payload);
           });
           if (!_insightsOpen && mounted) {
@@ -152,6 +155,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
 
 // ================== SESSION SUMMARY (after end_session) ✅ NEW ==================
         if (action == "session_summary" && payload is Map) {
+          Sfx.report();
+          HapticFeedback.mediumImpact();
           _sessionSummary = Map<String, dynamic>.from(payload);
           if (!_reportOpening && mounted) {
             _reportOpening = true;
@@ -188,6 +193,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
 
         // ================== EXPLANATION ADDED (BOTH) ✅ NEW ==================
         if (action == "explanation_added" && payload is Map) {
+          Sfx.success();
+          HapticFeedback.mediumImpact();
           final msgId = payload["message_id"]?.toString() ?? "";
           final exp = payload["explanation"]?.toString() ?? "";
           setState(() {
@@ -205,6 +212,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
 
         // ================== EXPLANATION REJECTED (AI review) ✅ NEW ==================
         if (action == "explanation_rejected" && payload is Map) {
+          Sfx.beeps();
+          HapticFeedback.mediumImpact();
           final msgId = payload["message_id"]?.toString() ?? "";
           final feedback = payload["feedback"]?.toString() ??
               "Please improve your explanation.";
@@ -287,7 +296,7 @@ class _ChatScreenState extends State<ChatDetailScreen>
           return;
         }
 
-        // ================== PEER HINT RECEIVED (SENDER SIDE) ==================
+
         if (action == "peer_hint" && payload is Map) {
           final msgId = payload["message_id"]?.toString() ?? "";
           final hint = payload["text"]?.toString() ?? "";
@@ -394,7 +403,7 @@ class _ChatScreenState extends State<ChatDetailScreen>
             msgCtrl.clear();
             HapticFeedback.selectionClick();
           } else {
-            // خلي الـ panel مفتوح مع attempts updated
+
             setState(() {
               _showComposerPanel = true;
             });
@@ -456,6 +465,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
         if (action == "receiver_fix_result" && payload is Map) {
           final status = payload["status"]?.toString() ?? "";
           if (status == "correct") {
+            Sfx.success();
+            HapticFeedback.mediumImpact();
             _showLuxuryDialog(
               title: "✅ Correct",
               message: payload["message"]?.toString() ?? "Correct fix",
@@ -481,8 +492,9 @@ class _ChatScreenState extends State<ChatDetailScreen>
           return;
         }
 
-        // ================== REVEAL CORRECTION TO BOTH (IN-PLACE) ==================
         if (action == "reveal_correction" && payload is Map) {
+          Sfx.success();
+          HapticFeedback.mediumImpact();
           final msgId = payload["message_id"]?.toString() ?? "";
           final correctedText = payload["text"]?.toString() ?? "";
 
@@ -523,7 +535,7 @@ class _ChatScreenState extends State<ChatDetailScreen>
         }
       });
     } catch (_) {
-      // تجاهل لو القناة مسكّرة
+
     }
   }
 
@@ -633,7 +645,7 @@ class _ChatScreenState extends State<ChatDetailScreen>
     _senderAttemptsLeft = 2;
 
     setState(() {
-      _showComposerPanel = false; // نخفيه مؤقتًا أثناء الفحص
+      _showComposerPanel = false;
     });
 
     _send({
@@ -2564,3 +2576,5 @@ class _ChatScreenState extends State<ChatDetailScreen>
     return rtl.hasMatch(text) ? TextDirection.rtl : TextDirection.ltr;
   }
 }
+
+
