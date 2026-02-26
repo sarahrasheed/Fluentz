@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-
-import 'Chatscreen.dart';
+import 'package:mobile/theme/fluentz_colors.dart' hide FluentzColors;
+import 'Chatscreen.dart' hide FluentzColors;
 import '../theme/fluentz_colors.dart';
 import 'Connection.dart';
 
