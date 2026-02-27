@@ -27,7 +27,7 @@ class InsightsSheet extends StatelessWidget {
     final theme = Theme.of(context);
 
     final pc = pairComparison;
-    final bool hasPair = pc != null && (pc["found"] == true);
+    final bool hasPair = pc != null && (pc["ok"] == true);
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -68,7 +68,9 @@ class InsightsSheet extends StatelessWidget {
                     PrimaryPillButton(
                       label: "قارن",
                       icon: Icons.insights_rounded,
-                      onTap: onCompare,
+                      onTap: () async {
+                        await onCompare();
+                      },
                     ),
                   ],
                 ),
