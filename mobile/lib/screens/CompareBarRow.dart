@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:mobile/theme/fluentz_colors.dart';
 
 class CompareBarRow extends StatelessWidget {
@@ -9,6 +8,7 @@ class CompareBarRow extends StatelessWidget {
   final Color accent;
 
   const CompareBarRow({
+    super.key,
     required this.label,
     required this.value,
     required this.ratio,
@@ -17,6 +17,8 @@ class CompareBarRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final safeRatio = ratio.isNaN || ratio.isInfinite ? 0.0 : ratio.clamp(0.0, 1.0);
+
     return Row(
       children: [
         SizedBox(
@@ -37,7 +39,7 @@ class CompareBarRow extends StatelessWidget {
               color: FluentzColors.navy.withOpacity(0.08),
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
-                widthFactor: ratio.clamp(0.0, 1.0),
+                widthFactor: safeRatio,
                 child: Container(color: accent.withOpacity(0.85)),
               ),
             ),

@@ -2,21 +2,23 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+
 import 'miniBar.dart';
 import 'UserCompareBlock.dart';
 import 'MiniMetricRow.dart';
 import 'PrimaryPillButton.dart';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import'package:mobile/utils/sfx.dart';
+import 'package:mobile/utils/sfx.dart';
 import 'package:mobile/theme/fluentz_colors.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:web_socket_channel/io.dart';
+
 import 'SessionReportScreen.dart';
 import 'ErrItem.dart';
 import 'InsightsSheet.dart';
-
 
 class ChatDetailScreen extends StatefulWidget {
   final String currentUserId;
@@ -38,6 +40,7 @@ class ChatDetailScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatDetailScreen>
     with TickerProviderStateMixin {
+  void Function(void Function())? _insightsSetModal;
   final TextEditingController msgCtrl = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   Map<String, dynamic>? _myProgress;
@@ -45,18 +48,17 @@ class _ChatScreenState extends State<ChatDetailScreen>
   Map<String, dynamic>? _pairComparison;
   bool _insightsOpen = false;
 
-  // drafts to reopen editors after AI rejection
+
   final Map<String, String> _explanationDrafts = {};
   final Map<String, String> _exampleDrafts = {};
   final Map<String, String> _peerHintDrafts = {};
   final Map<String, String> _retryDrafts = {};
 
 
-// ===== Session (per session analytics) =====
   late final String _sessionId;
   bool _reportOpening = false;
 
-// Local counters (fallback if backend summary not available)
+  // Local counters (fallback if backend summary not available)
   int _hintsUsed = 0; // sender_request_hint
   int _senderFixTries = 0; // sender_fix_attempt
   int _receiverFixTries = 0; // receiver_fix_attempt
@@ -90,6 +92,13 @@ class _ChatScreenState extends State<ChatDetailScreen>
     "word_choice": [],
   };
 
+  // ===== Rating on exit (100 messages -> 5 stars) =====
+  Completer<Map<String, dynamic>>? _canRateCompleter;
+  Completer<Map<String, dynamic>>? _ratingCompleter;
+  Completer<Map<String, dynamic>>? _sessionEndCompleter;
+  bool _exiting = false;
+  bool _sessionClosed = false;
+
   // ===== Colors =====
   final Color bg = FluentzColors.bgMain;
   final Color bubbleMe = FluentzColors.accent;
@@ -98,7 +107,9 @@ class _ChatScreenState extends State<ChatDetailScreen>
   @override
   void initState() {
     super.initState();
-    _sessionId = "${widget.currentUserId}_${widget.receiverId}_${DateTime
+
+    _sessionId =
+    "${widget.currentUserId}_${widget.receiverId}_${DateTime
         .now()
         .millisecondsSinceEpoch}";
     messages = List<Map<String, dynamic>>.from(widget.messages);
@@ -123,6 +134,34 @@ class _ChatScreenState extends State<ChatDetailScreen>
         final action = data["action"]?.toString() ?? "";
         final payload = data["payload"] ?? {};
 
+        // ================== NEW: can_rate_result ==================
+        if (action == "can_rate_result" && payload is Map) {
+          final map = Map<String, dynamic>.from(payload);
+          if (_canRateCompleter != null && !_canRateCompleter!.isCompleted) {
+            _canRateCompleter!.complete(map);
+          }
+          return;
+        }
+
+        // ================== NEW: rating_result ==================
+        if (action == "rating_result" && payload is Map) {
+          final map = Map<String, dynamic>.from(payload);
+          print("RATING_RESULT => $map"); // ✅ مهم جدًا
+          if (_ratingCompleter != null && !_ratingCompleter!.isCompleted) {
+            _ratingCompleter!.complete(map);
+          }
+          return;
+        }
+
+        // ================== NEW: session_ended (leave_session ack) ==================
+        if (action == "session_ended" && payload is Map) {
+          final map = Map<String, dynamic>.from(payload);
+          if (_sessionEndCompleter != null && !_sessionEndCompleter!.isCompleted) {
+            _sessionEndCompleter!.complete(map);
+          }
+          return;
+        }
+
         // ================== PROGRESS UPDATE ==================
         if (action == "progress_update" && payload is Map) {
           setState(() {
@@ -131,12 +170,10 @@ class _ChatScreenState extends State<ChatDetailScreen>
           return;
         }
 
-
         // ================== SESSION FEEDBACK (pair learning) ✅ NEW ==================
         if (action == "session_feedback" && payload is Map) {
           setState(() {
-             Sfx.pop();
-            HapticFeedback.mediumImpact();
+
             _sessionFeedback = Map<String, dynamic>.from(payload);
           });
           if (!_insightsOpen && mounted) {
@@ -147,20 +184,25 @@ class _ChatScreenState extends State<ChatDetailScreen>
 
         // ================== PAIR COMPARISON (me vs all previous sessions) ✅ NEW ==================
         if (action == "pair_history_comparison" && payload is Map) {
+          final map = Map<String, dynamic>.from(payload);
+          print("✅ GOT pair_history_comparison => $payload");
           setState(() {
-            _pairComparison = Map<String, dynamic>.from(payload);
+            _pairComparison = map;
           });
+
+          // ✅ حدّث الـ bottom sheet لو مفتوح
+          _insightsSetModal?.call(() {});
           return;
         }
 
-// ================== SESSION SUMMARY (after end_session) ✅ NEW ==================
+        // ================== SESSION SUMMARY (after end_session) ✅ NEW ==================
         if (action == "session_summary" && payload is Map) {
-          Sfx.report();
-          HapticFeedback.mediumImpact();
+          ();
           _sessionSummary = Map<String, dynamic>.from(payload);
           if (!_reportOpening && mounted) {
             _reportOpening = true;
-            Navigator.of(context).push(
+            Navigator.of(context)
+                .push(
               MaterialPageRoute(
                 builder: (_) =>
                     SessionReportScreen(
@@ -169,11 +211,11 @@ class _ChatScreenState extends State<ChatDetailScreen>
                       summary: _buildFinalSummary(),
                     ),
               ),
-            ).then((_) => _reportOpening = false);
+            )
+                .then((_) => _reportOpening = false);
           }
           return;
         }
-
 
         // ================== RETRY REQUESTED (SENDER SIDE) ✅ NEW ==================
         if (action == "retry_sentence_requested" && payload is Map) {
@@ -193,10 +235,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
 
         // ================== EXPLANATION ADDED (BOTH) ✅ NEW ==================
         if (action == "explanation_added" && payload is Map) {
-          Sfx.success();
-          HapticFeedback.mediumImpact();
+
           final msgId = payload["message_id"]?.toString() ?? "";
-          final exp = payload["explanation"]?.toString() ?? "";
           setState(() {
             final msg =
             messages.firstWhere((m) => m["_id"] == msgId, orElse: () => {});
@@ -212,8 +252,7 @@ class _ChatScreenState extends State<ChatDetailScreen>
 
         // ================== EXPLANATION REJECTED (AI review) ✅ NEW ==================
         if (action == "explanation_rejected" && payload is Map) {
-          Sfx.beeps();
-          HapticFeedback.mediumImpact();
+
           final msgId = payload["message_id"]?.toString() ?? "";
           final feedback = payload["feedback"]?.toString() ??
               "Please improve your explanation.";
@@ -222,7 +261,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
 
           _showLuxuryDialog(
             title: "✍️ Improve your explanation",
-            message: "AI feedback${score.isNotEmpty
+            message:
+            "AI feedback${score.isNotEmpty
                 ? ' (score: $score)'
                 : ''}:\n$feedback${issues.isNotEmpty ? '\n\nIssues:\n- ' +
                 issues.join('\n- ') : ''}",
@@ -248,6 +288,35 @@ class _ChatScreenState extends State<ChatDetailScreen>
           return;
         }
 
+
+        // ================== TRY FORM RESULT (RECEIVER) ✅ NEW ==================
+        if (action == "try_form_result" && payload is Map) {
+          final ok = payload["ok"] == true;
+          final feedback = payload["feedback"]?.toString() ??
+              (ok ? "✅ Correct" : "❌ خطأ");
+          _showLuxurySnack(feedback);
+          HapticFeedback.selectionClick();
+          return;
+        }
+
+        // ================== EXAMPLE REJECTED (SENDER) ✅ NEW ==================
+        if (action == "example_rejected" && payload is Map) {
+          final feedback = payload["feedback"]?.toString() ??
+              "Example rejected.";
+          _showLuxurySnack("⚠ $feedback");
+          HapticFeedback.mediumImpact();
+          return;
+        }
+
+        // ================== RETRY SENTENCE REJECTED (SENDER) ✅ NEW ==================
+        if (action == "retry_sentence_rejected" && payload is Map) {
+          final feedback = payload["feedback"]?.toString() ??
+              "Retry sentence rejected.";
+          _showLuxurySnack("⚠ $feedback");
+          HapticFeedback.mediumImpact();
+          return;
+        }
+
         // ================== EXAMPLE RECEIVED (RECEIVER SIDE) ✅ NEW ==================
         if (action == "example_received" && payload is Map) {
           final msgId = payload["message_id"]?.toString() ?? "";
@@ -255,15 +324,15 @@ class _ChatScreenState extends State<ChatDetailScreen>
           final text = payload["text"]?.toString() ?? "";
 
           setState(() {
-            final msg = messages.firstWhere((m) => m["_id"] == msgId,
-                orElse: () => {});
+            final msg =
+            messages.firstWhere((m) => m["_id"] == msgId, orElse: () => {});
             if (msg.isNotEmpty) {
               final list = (msg["rule_examples"] ?? []) as List;
               list.add({
                 "rule_type": ruleType,
                 "text": text,
-                "created_at": payload["created_at"] ??
-                    DateTime.now().toIso8601String(),
+                "created_at":
+                payload["created_at"] ?? DateTime.now().toIso8601String(),
               });
               msg["rule_examples"] = list;
             }
@@ -295,7 +364,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
           _showLuxurySnack("💡 Hint received");
           return;
         }
-
 
         if (action == "peer_hint" && payload is Map) {
           final msgId = payload["message_id"]?.toString() ?? "";
@@ -403,7 +471,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
             msgCtrl.clear();
             HapticFeedback.selectionClick();
           } else {
-
             setState(() {
               _showComposerPanel = true;
             });
@@ -416,8 +483,7 @@ class _ChatScreenState extends State<ChatDetailScreen>
         if (action == "message_with_errors" || action == "message") {
           final p = payload;
 
-
-// Update local error counters (fallback)
+          // Update local error counters (fallback)
           try {
             final err = (p["errors"] ?? {}) as dynamic;
             final g = (err["grammar"] ?? []) as List;
@@ -430,6 +496,7 @@ class _ChatScreenState extends State<ChatDetailScreen>
             _wordChoiceErr += w.length;
             _totalErr += (g.length + s.length + pu.length + w.length);
           } catch (_) {}
+
           setState(() {
             messages.add({
               "_id": p["_id"]?.toString() ?? p["message_id"]?.toString() ?? "",
@@ -465,8 +532,7 @@ class _ChatScreenState extends State<ChatDetailScreen>
         if (action == "receiver_fix_result" && payload is Map) {
           final status = payload["status"]?.toString() ?? "";
           if (status == "correct") {
-            Sfx.success();
-            HapticFeedback.mediumImpact();
+
             _showLuxuryDialog(
               title: "✅ Correct",
               message: payload["message"]?.toString() ?? "Correct fix",
@@ -493,8 +559,7 @@ class _ChatScreenState extends State<ChatDetailScreen>
         }
 
         if (action == "reveal_correction" && payload is Map) {
-          Sfx.success();
-          HapticFeedback.mediumImpact();
+
           final msgId = payload["message_id"]?.toString() ?? "";
           final correctedText = payload["text"]?.toString() ?? "";
 
@@ -524,23 +589,45 @@ class _ChatScreenState extends State<ChatDetailScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
   }
 
+  // =========================
+  // ✅ Session end (leave)
+  // =========================
   Future<void> EndSession() async {
+    _sessionClosed = true;
     try {
+      _sessionEndCompleter = Completer<Map<String, dynamic>>();
       _send({
         "action": "leave_session",
         "payload": {
           "session_id": _sessionId,
           "me": widget.currentUserId,
           "partner": widget.receiverId,
+          "ended": true,
         }
       });
-    } catch (_) {
 
-    }
+      // wait a bit for backend to mark ended (helps comparison + report consistency)
+      await _sessionEndCompleter!.future.timeout(const Duration(seconds: 2));
+    } catch (_) {}
   }
 
   @override
   void dispose() {
+    // ✅ Safety: ensure session is closed even if user force-closes
+    if (!_sessionClosed) {
+      try {
+        _send({
+          "action": "leave_session",
+          "payload": {
+            "session_id": _sessionId,
+            "me": widget.currentUserId,
+            "partner": widget.receiverId,
+            "ended": true,
+          }
+        });
+      } catch (_) {}
+    }
+
     _sub?.cancel();
     _scrollController.dispose();
     msgCtrl.dispose();
@@ -550,9 +637,203 @@ class _ChatScreenState extends State<ChatDetailScreen>
     super.dispose();
   }
 
+  // =========================
+  // ✅ Exit flow (Back) + rating gate
+  // =========================
+  Future<Map<String, dynamic>> _askCanRate() async {
+    _canRateCompleter = Completer<Map<String, dynamic>>();
 
+    _send({
+      "action": "can_rate_check",
+      "payload": {
+        "user_id": widget.currentUserId,
+        "session_id": _sessionId,
+      }
+    });
+
+    try {
+      return await _canRateCompleter!.future
+          .timeout(const Duration(seconds: 3));
+    } catch (_) {
+      return {"ok": false, "messages_written": 0, "needed": 100};
+    }
+  }
+
+  Future<Map<String, dynamic>> _submitRatingAndWait(int stars) async {
+    _ratingCompleter = Completer<Map<String, dynamic>>();
+
+    _send({
+      "action": "submit_rating",
+      "payload": {
+        "rater_id": widget.currentUserId,
+        "ratee_id": widget.receiverId,
+        "stars": stars,
+        "session_id": _sessionId,
+      }
+    });
+
+    try {
+      return await _ratingCompleter!.future.timeout(const Duration(seconds: 3));
+    } catch (_) {
+      return {"ok": true};
+    }
+  }
+
+  Future<int?> _showRatingSheet() async {
+    int selected = 5;
+
+    return showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) {
+        return StatefulBuilder(
+          builder: (ctx, setModal) {
+            return Container(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: Colors.black.withOpacity(0.06)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.14),
+                    blurRadius: 22,
+                    offset: const Offset(0, 14),
+                  )
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 46,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    "قيّم ${widget.receiverName}",
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    "هذا التقييم يساعدنا نحسّن التجربة ⭐",
+                    style: TextStyle(
+                      color: Colors.black.withOpacity(0.55),
+                      fontWeight: FontWeight.w700,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(5, (i) {
+                      final star = i + 1;
+                      final on = star <= selected;
+                      return IconButton(
+                        onPressed: () => setModal(() => selected = star),
+                        icon: Icon(
+                          on
+                              ? Icons.star_rounded
+                              : Icons.star_outline_rounded,
+                          size: 34,
+                          color: on ? Colors.amber : Colors.black.withOpacity(
+                              0.25),
+                        ),
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: FluentzColors.purple,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        elevation: 0,
+                      ),
+                      onPressed: () => Navigator.pop(ctx, selected),
+                      child: const Text(
+                        "تأكيد التقييم",
+                        style: TextStyle(fontWeight: FontWeight.w900),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, null),
+                    child: Text(
+                      "تخطي",
+                      style: TextStyle(
+                        color: Colors.black.withOpacity(0.55),
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _exitChatFlow() async {
+    if (_exiting) return;
+    _exiting = true;
+
+    // 1) end session
+    await EndSession();
+
+    // 2) check rating eligibility
+    final can = await _askCanRate();
+    final ok = can["ok"] == true;
+
+    if (!mounted) {
+      _exiting = false;
+      return;
+    }
+
+    if (ok) {
+      final stars = await _showRatingSheet();
+      if (stars != null) {
+        await _submitRatingAndWait(stars);
+        if (mounted) _showLuxurySnack("✅ تم إرسال التقييم");
+      }
+    } else {
+      final needed = can["needed"];
+      if (needed != null) {
+        final n = (needed is int) ? needed : int.tryParse(needed.toString()) ??
+            0;
+        if (n > 0 && mounted) {
+          _showLuxurySnack("⭐ التقييم يفتح بعد 100 رسالة — باقي $n رسالة");
+        }
+      }
+    }
+
+    // 3) pop screen
+    if (mounted) Navigator.pop(context);
+
+    _exiting = false;
+  }
+
+  // =========================
+  // ✅ Report helpers
+  // =========================
   Map<String, dynamic> _buildFinalSummary() {
-    // Prefer backend summary if present, otherwise local counters + computed error totals
     final s = Map<String, dynamic>.from(_sessionSummary ?? {});
     s.putIfAbsent("session_id", () => _sessionId);
     s.putIfAbsent("messages_sent", () => _messagesSent);
@@ -575,7 +856,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
   void _openReportNow() {
     if (_reportOpening) return;
     _reportOpening = true;
-    Navigator.of(context).push(
+    Navigator.of(context)
+        .push(
       MaterialPageRoute(
         builder: (_) =>
             SessionReportScreen(
@@ -584,11 +866,12 @@ class _ChatScreenState extends State<ChatDetailScreen>
               summary: _buildFinalSummary(),
             ),
       ),
-    ).then((_) => _reportOpening = false);
+    )
+        .then((_) => _reportOpening = false);
   }
 
   void _endSessionAndOpenReport() {
-    // Ask backend for summary (if implemented). If not, we still show local report.
+    _sessionClosed = true;
     _send({
       "action": "end_session",
       "payload": {
@@ -598,12 +881,10 @@ class _ChatScreenState extends State<ChatDetailScreen>
       }
     });
 
-    // Fallback: open report immediately (backend may also push session_summary)
     _openReportNow();
   }
 
-// ================== SEND HELPERS ==================
-
+  // ================== SEND HELPERS ==================
   void _send(Map<String, dynamic> data) {
     // Auto-inject session_id into every payload (per-session analytics)
     final action = data["action"]?.toString() ?? "";
@@ -615,6 +896,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
       p.putIfAbsent("session_id", () => _sessionId);
       data["payload"] = p;
     }
+
+    print("📤 WS SEND => $action :: ${jsonEncode(data)}");
 
     // Local counters (fallback)
     switch (action) {
@@ -637,7 +920,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
 
     channel.sink.add(jsonEncode(data));
   }
-
 
   void _startSendFlow(String text) {
     if (_awaitingPrecheck) return;
@@ -712,8 +994,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
 
   // ================== RETRY UI ✅ NEW ==================
   void _openRetrySentenceEditor(String originalMessageId) {
-    final ctrl = TextEditingController(
-        text: _retryDrafts[originalMessageId] ?? "");
+    final ctrl =
+    TextEditingController(text: _retryDrafts[originalMessageId] ?? "");
     showDialog(
       context: context,
       builder: (_) =>
@@ -761,7 +1043,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
                     final text = ctrl.text.trim();
                     _retryDrafts[originalMessageId] = text;
                     if (text.isEmpty) return;
-
 
                     _send({
                       "action": "submit_retry_sentence",
@@ -839,7 +1120,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
 
                     _explanationDrafts[messageId] = exp;
 
-
                     _send({
                       "action": "submit_explanation",
                       "payload": {"message_id": messageId, "explanation": exp}
@@ -858,7 +1138,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
           ),
     );
   }
-
 
   // ================== RULE EXAMPLE UI ✅ NEW ==================
   void _openRuleExampleEditor(String messageId, String ruleType) {
@@ -939,7 +1218,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
   // ================== PEER HINT EDITOR (receiver writes hint) ==================
   void _openPeerHintEditor(String messageId, int hintsLeft,
       {String initialText = ""}) {
-    final ctrl = TextEditingController(text: _retryDrafts[messageId] ?? "");
+    final ctrl =
+    TextEditingController(text: _peerHintDrafts[messageId] ?? initialText);
     showDialog(
       context: context,
       builder: (_) =>
@@ -977,6 +1257,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
                   onPressed: () {
                     final text = ctrl.text.trim();
                     if (text.isEmpty) return;
+
+                    _peerHintDrafts[messageId] = text;
 
                     _send({
                       "action": "submit_peer_hint",
@@ -1048,7 +1330,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
   }
 
   String _motivationFromComparison(int totalErrors, bool isRetryAttempt) {
-    // Simple motivational micro-copy (can be expanded using real comparison stats)
     if (isRetryAttempt && totalErrors == 0) {
       return "🔥 ممتاز! محاولتك الجديدة بدون أخطاء — هذا تقدّم واضح.";
     }
@@ -1062,17 +1343,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
       return "✨ قريب جدًا من الكمال — تعديل بسيط وبتصير مثالية.";
     }
     return "💡 خطوة بخطوة… كل محاولة بتقوّي أسلوبك وتزيد دقّتك.";
-  }
-
-  int _totalErrorsInMsg(Map<String, dynamic> msg) {
-    final errorsMap = Map<String, dynamic>.from(msg["errors"] ?? {});
-    final total = [
-      ...(errorsMap["grammar"] ?? []),
-      ...(errorsMap["spelling"] ?? []),
-      ...(errorsMap["punctuation"] ?? []),
-      ...(errorsMap["word_choice"] ?? []),
-    ].length;
-    return total;
   }
 
   // ================== LUX CHIP ==================
@@ -1113,7 +1383,7 @@ class _ChatScreenState extends State<ChatDetailScreen>
 
     final total = _lastTotalErrors;
     final attempts = _senderAttemptsLeft;
-    final bool isRevealed = false; // Composer panel state indicator (revealed vs locked)
+    final bool isRevealed = false;
 
     return AnimatedSize(
       duration: const Duration(milliseconds: 260),
@@ -1137,7 +1407,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // header row
             Row(
               children: [
                 Container(
@@ -1195,38 +1464,23 @@ class _ChatScreenState extends State<ChatDetailScreen>
               ],
             ),
             const SizedBox(height: 10),
-
-            // chips
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
+                _chip(label: "Grammar", count: g, color: FluentzColors.pink),
                 _chip(
-                  label: "Grammar",
-                  count: g,
-                  color: FluentzColors.pink,
-                ),
+                    label: "Spelling",
+                    count: s,
+                    color: FluentzColors.hotYellow),
                 _chip(
-                  label: "Spelling",
-                  count: s,
-                  color: FluentzColors.hotYellow,
-                ),
-                _chip(
-                  label: "Punct",
-                  count: p,
-                  color: FluentzColors.lightBlue,
-                ),
-                _chip(
-                  label: "Word",
-                  count: w,
-                  color: FluentzColors.purple,
-                ),
+                    label: "Punct",
+                    count: p,
+                    color: FluentzColors.lightBlue),
+                _chip(label: "Word", count: w, color: FluentzColors.purple),
               ],
             ),
-
             const SizedBox(height: 12),
-
-            // actions
             Row(
               children: [
                 Expanded(
@@ -1344,7 +1598,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
     final retryOf = msg["retry_of"]?.toString();
 
     final explanation = msg["explanation"]?.toString();
-
     final ruleExamples = (msg["rule_examples"] ?? []) as List;
     final aiReview = msg["explanation_ai_review"];
 
@@ -1372,7 +1625,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
         ? (msg["peer_hints_left"] ?? 2)
         : int.tryParse(msg["peer_hints_left"].toString()) ?? 2;
 
-    // ---------- styles ----------
     TextStyle normalStyle() =>
         TextStyle(
           color: Colors.black.withOpacity(0.86),
@@ -1397,28 +1649,21 @@ class _ChatScreenState extends State<ChatDetailScreen>
           ],
         );
 
-    // ---------- build spans ----------
     final List<InlineSpan> spans = [];
 
-    // Normalize errors to Map<String, dynamic>
     final normErrors = errors
         .whereType<Map>()
         .map((e) => e.map((k, v) => MapEntry(k.toString(), v)))
         .cast<Map<String, dynamic>>()
         .toList();
 
-    // Collect ranged errors (start/end)
     final ranged = <Map<String, dynamic>>[];
     for (final e in normErrors) {
       final s = e["start"];
       final en = e["end"];
       final si = (s is int) ? s : int.tryParse(s?.toString() ?? "");
       final ei = (en is int) ? en : int.tryParse(en?.toString() ?? "");
-      if (si != null &&
-          ei != null &&
-          si >= 0 &&
-          ei > si &&
-          ei <= text.length) {
+      if (si != null && ei != null && si >= 0 && ei > si && ei <= text.length) {
         final copy = Map<String, dynamic>.from(e);
         copy["start"] = si;
         copy["end"] = ei;
@@ -1431,7 +1676,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
       }
     }
 
-    // If we have ranged errors -> highlight by character ranges
     if (ranged.isNotEmpty) {
       ranged.sort((a, b) {
         final sa = a["start"] as int;
@@ -1439,7 +1683,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
         if (sa != sb) return sa.compareTo(sb);
         final ea = a["end"] as int;
         final eb = b["end"] as int;
-        // longer first if same start
         return eb.compareTo(ea);
       });
 
@@ -1473,7 +1716,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
         ));
       }
     } else {
-      // Fallback: old word matching (single-word only)
       final words = text.split(RegExp(r'(\s+)'));
       for (final w in words) {
         final clean = w
@@ -1508,21 +1750,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
       }
     }
 
-    final bubbleGradient = isMe
-        ? LinearGradient(
-      colors: [
-        FluentzColors.accent.withOpacity(0.10),
-        FluentzColors.info.withOpacity(0.08),
-      ],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    )
-        : null;
-
-    final bubbleColor = isMe ? FluentzColors.surface : FluentzColors.surface;
-    final bubbleBorderColor =
-    isMe ? FluentzColors.accent.withOpacity(0.22) : FluentzColors.border;
-
     return TweenAnimationBuilder<Offset>(
       tween: Tween(
         begin: isMe ? const Offset(1, 0) : const Offset(-1, 0),
@@ -1552,7 +1779,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
               crossAxisAlignment:
               isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
               children: [
-                // ✅ Retry attempt badge
                 if (isRetryAttempt) ...[
                   Container(
                     margin: const EdgeInsets.only(bottom: 6),
@@ -1594,12 +1820,12 @@ class _ChatScreenState extends State<ChatDetailScreen>
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(22),
                       topRight: const Radius.circular(22),
-                      bottomLeft: isMe
-                          ? const Radius.circular(22)
-                          : const Radius.circular(10),
-                      bottomRight: isMe
-                          ? const Radius.circular(10)
-                          : const Radius.circular(22),
+                      bottomLeft:
+                      isMe ? const Radius.circular(22) : const Radius.circular(
+                          10),
+                      bottomRight:
+                      isMe ? const Radius.circular(10) : const Radius.circular(
+                          22),
                     ),
                     border: Border.all(color: Colors.black.withOpacity(0.06)),
                     boxShadow: [
@@ -1612,20 +1838,16 @@ class _ChatScreenState extends State<ChatDetailScreen>
                   ),
                   child: Directionality(
                     textDirection: _dir(text),
-                    child: RichText(
-                      text: TextSpan(children: spans),
-                    ),
+                    child: RichText(text: TextSpan(children: spans)),
                   ),
                 ),
 
-                // ✅ Action buttons under message (educational)
                 if (totalErrors > 0 && isLocked) ...[
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      // Receiver asks sender for another sentence
                       if (isReceiverHere && !isMe)
                         _pillButton(
                           icon: Icons.refresh,
@@ -1638,8 +1860,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
                             _showLuxurySnack("✅ Request sent");
                           },
                         ),
-
-                      // Sender asks partner hint (manual)
                       if (isSenderHere && isMe && peerHintsLeft > 0)
                         _pillButton(
                           icon: Icons.lightbulb_outline,
@@ -1657,7 +1877,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
                   ),
                 ],
 
-                // ✅ Show peer hints (under bubble)
                 if (peerHints.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Container(
@@ -1692,8 +1911,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
                   children: [
                     if (isCorrected || isRevealed)
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 9, vertical: 4),
+                        padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(
                           color: (isRevealed
                               ? FluentzColors.success.withOpacity(0.14)
@@ -1708,7 +1927,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.verified, size: 14,
+                            Icon(Icons.verified,
+                                size: 14,
                                 color: (isRevealed
                                     ? FluentzColors.success
                                     : FluentzColors.info)),
@@ -1739,122 +1959,101 @@ class _ChatScreenState extends State<ChatDetailScreen>
                   ],
                 ),
 
-                // ✅ Corrected section (Premium)
                 if (isRevealed && isCorrected) ...[
                   const SizedBox(height: 10),
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 280),
-                    switchInCurve: Curves.easeOutBack,
-                    switchOutCurve: Curves.easeIn,
-                    transitionBuilder: (child, anim) {
-                      return FadeTransition(
-                        opacity: anim,
-                        child: ScaleTransition(
-                          scale: Tween<double>(begin: 0.98, end: 1.0)
-                              .animate(CurvedAnimation(
-                              parent: anim, curve: Curves.easeOutBack)),
-                          child: child,
-                        ),
-                      );
-                    },
-                    child: Container(
-                      key: ValueKey(
-                          "corrected_${createdAt}_${isMe ? "me" : "other"}"),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: FluentzColors.surfaceAlt,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                            color: FluentzColors.accent.withOpacity(0.28)),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 14,
-                            offset: Offset(0, 7),
-                          )
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.auto_fix_high,
-                                  size: 18, color: FluentzColors.accent),
-                              const SizedBox(width: 8),
-                              Text(
-                                "Corrected Message",
-                                style: TextStyle(
-                                  color: FluentzColors.textPrimary,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 12,
-                                  letterSpacing: 0.2,
-                                ),
-                              ),
-                              const Spacer(),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 5),
-                                decoration: BoxDecoration(
-                                  color:
-                                  FluentzColors.success.withOpacity(0.14),
-                                  borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(
-                                      color: FluentzColors.success
-                                          .withOpacity(0.25)),
-                                ),
-                                child: Text(
-                                  "Improved",
-                                  style: TextStyle(
-                                    color: FluentzColors.success,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              )
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Directionality(
-                            textDirection: _dir(correctedText!),
-                            child: Text(
-                              correctedText!,
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: FluentzColors.surfaceAlt,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                          color: FluentzColors.accent.withOpacity(0.28)),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.black12,
+                          blurRadius: 14,
+                          offset: Offset(0, 7),
+                        )
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.auto_fix_high,
+                                size: 18, color: FluentzColors.accent),
+                            const SizedBox(width: 8),
+                            Text(
+                              "Corrected Message",
                               style: TextStyle(
                                 color: FluentzColors.textPrimary,
-                                fontSize: 14.5,
-                                height: 1.35,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 12,
+                                letterSpacing: 0.2,
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: FluentzColors.info.withOpacity(0.10),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                  color: FluentzColors.info.withOpacity(0.18)),
-                            ),
-                            child: Text(
-                              _motivationFromComparison(
-                                  totalErrors, isRetryAttempt),
-                              style: TextStyle(
-                                color: FluentzColors.textSecondary,
-                                fontSize: 12.5,
-                                height: 1.25,
-                                fontWeight: FontWeight.w700,
+                            const Spacer(),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: FluentzColors.success.withOpacity(0.14),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                    color:
+                                    FluentzColors.success.withOpacity(0.25)),
                               ),
+                              child: Text(
+                                "Improved",
+                                style: TextStyle(
+                                  color: FluentzColors.success,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            )
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Directionality(
+                          textDirection: _dir(correctedText!),
+                          child: Text(
+                            correctedText!,
+                            style: TextStyle(
+                              color: FluentzColors.textPrimary,
+                              fontSize: 14.5,
+                              height: 1.35,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: FluentzColors.info.withOpacity(0.10),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                                color: FluentzColors.info.withOpacity(0.18)),
+                          ),
+                          child: Text(
+                            _motivationFromComparison(
+                                totalErrors, isRetryAttempt),
+                            style: TextStyle(
+                              color: FluentzColors.textSecondary,
+                              fontSize: 12.5,
+                              height: 1.25,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
 
-                // ✅ Receiver can ask sender for another example on the same rule ✅ NEW
                 if (isReceiverHere && !isMe) ...[
                   const SizedBox(height: 8),
                   _pillButton(
@@ -1875,7 +2074,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
                   ),
                 ],
 
-                // ✅ Explanation under corrected (if provided)
                 if (explanation != null && explanation
                     .trim()
                     .isNotEmpty) ...[
@@ -1911,7 +2109,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
                   ),
                 ],
 
-                // ✅ Show received examples ✅ NEW
                 if (ruleExamples.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Container(
@@ -1945,7 +2142,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
                   ),
                 ],
 
-                // ✅ Show AI review for explanation (if available) ✅ NEW
                 if (aiReview is Map) ...[
                   const SizedBox(height: 8),
                   Container(
@@ -1984,7 +2180,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
     );
   }
 
-
   // ================== BOTTOM SHEET ACTIONS ==================
   void _showMessageActions(BuildContext context, Map<String, dynamic> msg) {
     showModalBottomSheet(
@@ -1997,11 +2192,12 @@ class _ChatScreenState extends State<ChatDetailScreen>
           Container(
             decoration: BoxDecoration(
               color: bg.withOpacity(0.96),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(
-                  22)),
+              borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(22)),
               border: Border.all(color: FluentzColors.border),
               boxShadow: const [
-                BoxShadow(color: Colors.black12,
+                BoxShadow(
+                    color: Colors.black12,
                     blurRadius: 12,
                     offset: Offset(2, 2)),
               ],
@@ -2070,11 +2266,15 @@ class _ChatScreenState extends State<ChatDetailScreen>
               child: Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  gradient: gradient ?? LinearGradient(
-                      colors: [FluentzColors.lightBlue, FluentzColors.purple]),
+                  gradient: gradient ??
+                      LinearGradient(colors: [
+                        FluentzColors.lightBlue,
+                        FluentzColors.purple
+                      ]),
                   borderRadius: BorderRadius.circular(26),
                   boxShadow: const [
-                    BoxShadow(color: Colors.black12,
+                    BoxShadow(
+                        color: Colors.black12,
                         blurRadius: 14,
                         offset: Offset(3, 6)),
                   ],
@@ -2096,8 +2296,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
                     const SizedBox(height: 8),
                     Text(
                       message,
-                      style: const TextStyle(
-                          color: Colors.white70, fontSize: 15),
+                      style:
+                      const TextStyle(color: Colors.white70, fontSize: 15),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 14),
@@ -2111,8 +2311,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
                         onPressed: () => Navigator.pop(context),
                         child: const Text(
                           "OK",
-                          style: TextStyle(color: Colors.white,
-                              fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                              color: Colors.white, fontWeight: FontWeight.bold),
                         ),
                       )
                   ],
@@ -2136,9 +2336,10 @@ class _ChatScreenState extends State<ChatDetailScreen>
             const Icon(Icons.lightbulb_outline, color: FluentzColors.warning),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(message, style: const TextStyle(
-                  color: FluentzColors.textPrimary,
-                  fontWeight: FontWeight.w600)),
+              child: Text(message,
+                  style: const TextStyle(
+                      color: FluentzColors.textPrimary,
+                      fontWeight: FontWeight.w600)),
             ),
           ],
         ),
@@ -2159,7 +2360,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
         ? (msg["sender_hints_left"] ?? 0)
         : int.tryParse(msg["sender_hints_left"].toString()) ?? 0;
 
-    // Sender can request AI hint (2 max)
     if (isSender && hintsLeft > 0) {
       _send({
         "action": "sender_request_hint",
@@ -2169,19 +2369,18 @@ class _ChatScreenState extends State<ChatDetailScreen>
       return;
     }
 
-    // If revealed, show correction details
     if (learningState == "revealed") {
       _showCorrection(err);
       HapticFeedback.selectionClick();
       return;
     }
 
-    // Only receiver can try fixing (one try) or "I don't know"
     if (!isReceiver) return;
 
     _showLuxuryDialog(
       title: "Fix the sentence?",
-      message: "One try only. If you don't know, AI will reveal the correction for both.",
+      message:
+      "One try only. If you don't know, AI will reveal the correction for both.",
       icon: Icons.edit_outlined,
       gradient: const LinearGradient(
         colors: [FluentzColors.purple, FluentzColors.purple],
@@ -2204,7 +2403,7 @@ class _ChatScreenState extends State<ChatDetailScreen>
         TextButton(
           onPressed: () {
             Navigator.pop(context);
-            _openReceiverCorrectionEditor(msg);
+            _openReceiverTryForm(msg);
             HapticFeedback.selectionClick();
           },
           child: const Text(
@@ -2230,7 +2429,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 const Text(
                   "Fix the sentence (1 try)",
-                  style: TextStyle(color: FluentzColors.textPrimary,
+                  style: TextStyle(
+                      color: FluentzColors.textPrimary,
                       fontSize: 18,
                       fontWeight: FontWeight.w900),
                 ),
@@ -2267,8 +2467,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
                 const SizedBox(height: 12),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 30, vertical: 12),
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 30, vertical: 12),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                     backgroundColor: bubbleMe,
@@ -2285,8 +2485,108 @@ class _ChatScreenState extends State<ChatDetailScreen>
                     Navigator.pop(context);
                     HapticFeedback.selectionClick();
                   },
-                  child: const Text("Submit", style: TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w800)),
+                  child: const Text("Submit",
+                      style: TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w800)),
+                )
+              ]),
+            ),
+          ),
+    );
+
+  }
+
+  void _openReceiverTryForm(Map<String, dynamic> msg) {
+    final wrongCtl = TextEditingController();
+    final correctCtl = TextEditingController();
+    final reasonCtl = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (_) =>
+          Dialog(
+            backgroundColor: FluentzColors.surface,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20)),
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Text(
+                  "Try (confirm the correction)",
+                  style: TextStyle(
+                    color: FluentzColors.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: wrongCtl,
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: FluentzColors.surfaceAlt,
+                    labelText: "Wrong Word",
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: correctCtl,
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: FluentzColors.surfaceAlt,
+                    labelText: "Correct Word",
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: reasonCtl,
+                  maxLines: 3,
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: FluentzColors.surfaceAlt,
+                    labelText: "Reason",
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 30, vertical: 12),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                    backgroundColor: bubbleMe,
+                    elevation: 0,
+                  ),
+                  onPressed: () {
+                    _send({
+                      "action": "receiver_try_form_submit",
+                      "payload": {
+                        "message_id": msg["_id"],
+                        "wrong_word": wrongCtl.text.trim(),
+                        "correct_word": correctCtl.text.trim(),
+                        "reason": reasonCtl.text.trim(),
+                      }
+                    });
+                    Navigator.pop(context);
+                    HapticFeedback.selectionClick();
+                  },
+                  child: const Text(
+                    "Submit",
+                    style: TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w800),
+                  ),
                 )
               ]),
             ),
@@ -2306,10 +2606,10 @@ class _ChatScreenState extends State<ChatDetailScreen>
     );
   }
 
-  // ================== BUILD ==================
-
   // ================== INSIGHTS UI/UX (non-intrusive) ✅ NEW ==================
   Future<void> _requestPairComparison() async {
+    print("🚀 COMPARE CLICKED");
+
     _send({
       "action": "compare_pair_history",
       "payload": {
@@ -2329,45 +2629,41 @@ class _ChatScreenState extends State<ChatDetailScreen>
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
-        return InsightsSheet(
-          myUserId: widget.currentUserId,
-          receiverName: widget.receiverName,
-          onCompare: _requestPairComparison,
-          sessionFeedback: _sessionFeedback,
-          pairComparison: _pairComparison,
+        return StatefulBuilder(
+          builder: (ctx, setModal) {
+            _insightsSetModal = setModal; // ✅ خزّنها
+            return InsightsSheet(
+              myUserId: widget.currentUserId,
+              receiverName: widget.receiverName,
+              onCompare: _requestPairComparison,
+              sessionFeedback: _sessionFeedback,
+              pairComparison: _pairComparison,
+            );
+          },
         );
       },
     ).whenComplete(() {
-      if (mounted) {
-        setState(() {
-          _insightsOpen = false;
-        });
-      } else {
-        _insightsOpen = false;
-      }
+      _insightsSetModal = null; // ✅ نظّف
+      _insightsOpen = false;
     });
   }
 
   @override
-  @override
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        await EndSession(); // سكّر السيشن عند أي رجوع
-        return true;
+        await _exitChatFlow();
+        return false; // we pop manually
       },
       child: Scaffold(
         backgroundColor: bg,
-
         appBar: AppBar(
           backgroundColor: bg,
           elevation: 0,
           leading: IconButton(
-            icon: Icon(
-                Icons.arrow_back, color: Colors.black.withOpacity(0.85)),
+            icon: Icon(Icons.arrow_back, color: Colors.black.withOpacity(0.85)),
             onPressed: () async {
-              await EndSession();
-              if (context.mounted) Navigator.pop(context);
+              await _exitChatFlow();
             },
           ),
           actions: [
@@ -2408,8 +2704,9 @@ class _ChatScreenState extends State<ChatDetailScreen>
                 ),
                 child: Center(
                   child: Text(
-                    widget.receiverName.isNotEmpty ? widget.receiverName[0]
-                        .toUpperCase() : "?",
+                    widget.receiverName.isNotEmpty
+                        ? widget.receiverName[0].toUpperCase()
+                        : "?",
                     style: const TextStyle(
                         color: Colors.white, fontWeight: FontWeight.w900),
                   ),
@@ -2447,7 +2744,6 @@ class _ChatScreenState extends State<ChatDetailScreen>
             ],
           ),
         ),
-
         body: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -2469,15 +2765,12 @@ class _ChatScreenState extends State<ChatDetailScreen>
                   itemBuilder: (_, i) => _messageBubble(messages[i]),
                 ),
               ),
-
               _composerPanel(),
-
-
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 6, 12, 14),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 10),
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(26),
@@ -2503,11 +2796,12 @@ class _ChatScreenState extends State<ChatDetailScreen>
                             fontWeight: FontWeight.w600,
                           ),
                           decoration: InputDecoration(
-                            hintText: _awaitingPrecheck
+                            hintText:
+                            _awaitingPrecheck
                                 ? "Checking..."
                                 : "Type a message…",
-                            hintStyle: TextStyle(
-                                color: Colors.black.withOpacity(0.40)),
+                            hintStyle:
+                            TextStyle(color: Colors.black.withOpacity(0.40)),
                             border: InputBorder.none,
                           ),
                         ),
@@ -2568,13 +2862,8 @@ class _ChatScreenState extends State<ChatDetailScreen>
     );
   }
 
-
-
-
   TextDirection _dir(String text) {
     final rtl = RegExp(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]');
     return rtl.hasMatch(text) ? TextDirection.rtl : TextDirection.ltr;
   }
 }
-
-

@@ -22,7 +22,8 @@ class SessionReportScreen extends StatelessWidget {
   }
 
   double _safeDiv(num a, num b) => b == 0 ? 0 : a / b;
-  double _clamp(double v, double min, double max) => v < min ? min : (v > max ? max : v);
+  double _clamp(double v, double min, double max) =>
+      v < min ? min : (v > max ? max : v);
 
   String _shortId(String id) {
     if (id.length <= 12) return id;
@@ -56,9 +57,6 @@ class SessionReportScreen extends StatelessWidget {
     return _clamp(rate * 100, 0, 100);
   }
 
-  // Session-only report: Consistency needs history => neutral.
-  double _consistencyScoreSessionOnly() => 60;
-
   // ---------- UI Helpers ----------
   String _labelForScore(double score) {
     if (score >= 85) return "Excellent";
@@ -74,22 +72,21 @@ class SessionReportScreen extends StatelessWidget {
     return FluentzColors.pink;
   }
 
+  // ✅ English tips (no Consistency)
   String _tipForMetric(String metricKey, double score) {
     switch (metricKey) {
       case "accuracy":
-        if (score >= 85) return "استمر—كتابتك دقيقة 👌";
-        if (score >= 70) return "ركز على الترقيم + جمل أقصر.";
-        return "خلي الرسالة أبسط، وراجع الكلمات قبل الإرسال.";
+        if (score >= 85) return "Excellent precision. Keep writing like this.";
+        if (score >= 70) return "Focus on punctuation and shorter sentences.";
+        return "Simplify your sentences and review words before sending.";
       case "improvement":
-        if (score >= 85) return "ممتاز! تتعلم بسرعة من التصحيح 🔥";
-        if (score >= 70) return "جرب تعيد نفس الفكرة بجملة ثانية.";
-        return "بعد التصحيح، ركّز على نفس القاعدة وجرب مرة ثانية.";
+        if (score >= 85) return "Outstanding! You learn very fast from feedback.";
+        if (score >= 70) return "Try rephrasing the same idea differently.";
+        return "After correction, focus on the same rule and try again.";
       case "independence":
-        if (score >= 85) return "اعتمادك على نفسك عالي 💪";
-        if (score >= 70) return "حاول تحل قبل ما تطلب Hint.";
-        return "اعطي نفسك 10 ثواني تفكير قبل طلب التلميح.";
-      case "consistency":
-        return "الثبات يحتاج 3+ جلسات لقياسه بدقة.";
+        if (score >= 85) return "Great independence. You rely on yourself.";
+        if (score >= 70) return "Try solving before requesting a hint.";
+        return "Give yourself 10 seconds to think before asking for help.";
       default:
         return "";
     }
@@ -204,13 +201,12 @@ class SessionReportScreen extends StatelessWidget {
     required double score,
     required String metricKey,
     String? extraLine,
-    bool neutral = false,
   }) {
-    final label = neutral ? "Neutral" : _labelForScore(score);
-    final accent = neutral ? Colors.grey.shade700 : _accentForScore(score);
-    final displayScore = neutral ? "—" : "${score.toStringAsFixed(0)}%";
+    final label = _labelForScore(score);
+    final accent = _accentForScore(score);
+    final displayScore = "${score.toStringAsFixed(0)}%";
     final tip = _tipForMetric(metricKey, score);
-    final progress = neutral ? 0.6 : _clamp(score / 100, 0, 1);
+    final progress = _clamp(score / 100, 0, 1);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -263,7 +259,8 @@ class SessionReportScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
                         color: accent.withOpacity(0.10),
                         borderRadius: BorderRadius.circular(999),
@@ -280,9 +277,7 @@ class SessionReportScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 6),
-
                 Text(
                   subtitle,
                   maxLines: 2,
@@ -294,9 +289,7 @@ class SessionReportScreen extends StatelessWidget {
                     height: 1.2,
                   ),
                 ),
-
                 const SizedBox(height: 10),
-
                 Row(
                   children: [
                     Text(
@@ -321,12 +314,12 @@ class SessionReportScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-
                 if (extraLine != null && extraLine.trim().isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 8),
                     decoration: BoxDecoration(
                       color: FluentzColors.surfaceAlt,
                       borderRadius: BorderRadius.circular(14),
@@ -345,9 +338,7 @@ class SessionReportScreen extends StatelessWidget {
                     ),
                   ),
                 ],
-
                 const SizedBox(height: 10),
-
                 Text(
                   tip,
                   maxLines: 2,
@@ -396,9 +387,6 @@ class SessionReportScreen extends StatelessWidget {
       retrySentencesFallback: retries,
     );
 
-    // Consistency neutral here
-    final consistency = _consistencyScoreSessionOnly();
-
     String errorsPerMsgText() {
       final m = messagesSent <= 0 ? 1 : messagesSent;
       final epm = _safeDiv(total, m);
@@ -429,6 +417,7 @@ class SessionReportScreen extends StatelessWidget {
           style: TextStyle(
             color: Colors.black.withOpacity(0.88),
             fontWeight: FontWeight.w900,
+            fontSize: 18,
           ),
         ),
       ),
@@ -470,18 +459,18 @@ class SessionReportScreen extends StatelessWidget {
                     runSpacing: 8,
                     children: [
                       _chip("Session: ${_shortId(sessionId)}", icon: Icons.tag),
-                      _chip("Messages: $messagesSent", icon: Icons.message_outlined),
+                      _chip("Messages: $messagesSent",
+                          icon: Icons.message_outlined),
                       _chip("Errors: $total", icon: Icons.rule),
                     ],
                   ),
                 ],
               ),
             ),
-
             const SizedBox(height: 16),
 
-            // ✅ NEW: Learning metrics as full-width list (premium + no overflow)
-            _sectionTitle("Learning metrics (this session)"),
+            // ✅ Learning metrics (no Consistency)
+            _sectionTitle("Performance Overview"),
             _metricCardWide(
               icon: Icons.gps_fixed,
               title: "Accuracy",
@@ -508,20 +497,10 @@ class SessionReportScreen extends StatelessWidget {
               metricKey: "independence",
               extraLine: hintsPerMsgText(),
             ),
-            const SizedBox(height: 10),
-            _metricCardWide(
-              icon: Icons.show_chart,
-              title: "Consistency",
-              subtitle: "Stability across sessions",
-              score: consistency,
-              metricKey: "consistency",
-              extraLine: "Shown in the comparison report (needs history)",
-              neutral: true,
-            ),
 
             const SizedBox(height: 18),
 
-            _sectionTitle("Session activity"),
+            _sectionTitle("Session Activity"),
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
@@ -559,7 +538,7 @@ class SessionReportScreen extends StatelessWidget {
 
             const SizedBox(height: 18),
 
-            _sectionTitle("Mistakes breakdown"),
+            _sectionTitle("Mistakes Breakdown"),
             ErrorsBreakdownCard(
               grammar: g,
               spelling: s,
