@@ -167,7 +167,7 @@ class _Header extends StatelessWidget {
               children: [
                 Text(
                   title.toUpperCase(),
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: FluentzColors.hotYellow,
                     fontSize: 24,
                     fontWeight: FontWeight.w900,
@@ -408,7 +408,7 @@ class _ConnectionCard extends StatelessWidget {
                             ),
                             child: Text(
                               unread > 99 ? "99+" : "$unread",
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: FluentzColors.navy,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w900,

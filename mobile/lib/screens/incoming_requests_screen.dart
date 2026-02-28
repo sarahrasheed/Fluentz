@@ -301,8 +301,8 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Row(
-                          children: const [
+                        const Row(
+                          children: [
                             Icon(Icons.link_rounded, size: 16, color: Color(0xFF6B7280)),
                             SizedBox(width: 6),
                             Text(
@@ -556,9 +556,9 @@ class _IncomingRequestsScreenState extends State<IncomingRequestsScreen> {
                   ),
                 ],
               ),
-              child: Column(
+              child: const Column(
                 mainAxisSize: MainAxisSize.min,
-                children: const [
+                children: [
                   Icon(Icons.inbox_outlined, size: 74, color: Color(0xFF9CA3AF)),
                   SizedBox(height: 14),
                   Text(

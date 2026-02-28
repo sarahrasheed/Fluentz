@@ -1,0 +1,171 @@
+[
+  {
+    "id": "order_taxi",
+    "title": "Ordering a taxi",
+    "description": "Trying to tell the driver the destination.",
+    "setting": "Outside an office building after work.",
+    "role_descriptions": {
+      "Driver": "You are a taxi driver receiving a call from a customer. Ask for the pickup location, confirm the destination, estimate the price or time, and speak politely and clearly.",
+      "Customer": "You need to arrange a taxi. Clearly explain your pickup location, tell the driver your destination, and ask about the price or arrival time."
+    },
+    "roles": ["Driver", "Customer"],
+    "image": "assets/images/order_taxi.png",
+    "keywords": ["destination", "pickup", "location", "price", "address"]
+  },
+  {
+    "id": "at_the_cafe",
+    "title": "At the cafe",
+    "description": "The customer sees the menu and tries to order something.",
+    "setting": "Inside a cozy cafe at the counter.",
+    "role_descriptions": {
+      "Barista": "You are a barista helping a customer. Greet them, explain menu items if needed, confirm their order, and tell them the total price.",
+      "Customer": "You want to order something from the menu. Ask about options, choose a size, request changes (like sugar or milk), and confirm the price."
+    },
+    "roles": ["Barista", "Customer"],
+    "image": "assets/images/at_the_cafe.png",
+    "keywords": ["menu", "order", "size", "sugar", "price"]
+  },
+  {
+    "id": "at_the_restaurant",
+    "title": "At the restaurant",
+    "description": "Trying to order food.",
+    "setting": "Inside a restaurant at your table.",
+    "role_descriptions": {
+      "Waiter": "You are a waiter serving a guest. Offer the menu, recommend dishes, answer questions about ingredients, and bring the bill when asked.",
+      "Customer": "You are dining at a restaurant. Ask about dishes, order food and drinks, request changes if needed, and ask for the bill politely."
+    },
+    "roles": ["Waiter", "Customer"],
+    "image": "assets/images/at_the_restaurant.png",
+    "keywords": ["menu", "recommendation", "ingredients", "bill"]
+  },
+  {
+    "id": "book_a_hotel",
+    "title": "Book a hotel",
+    "description": "Trying to book a room or check an existing booking.",
+    "setting": "At a hotel reception desk or by phone.",
+    "role_descriptions": {
+      "Reception": "You are a hotel receptionist. Ask about dates, check availability, confirm room type, and explain check-in procedures.",
+      "Customer": "You want to book or confirm a room. Ask about availability, prices, check-in time, and confirm your reservation details."
+    },
+    "roles": ["Reception", "Customer"],
+    "image": "assets/images/book_a_hotel.png",
+    "keywords": ["reservation", "available", "room", "check-in"]
+  },
+  {
+    "id": "at_the_supermarket",
+    "title": "At the supermarket",
+    "description": "Buying items and checking out at the cashier.",
+    "setting": "At the cashier counter in a supermarket.",
+    "role_descriptions": {
+      "Cashier": "You are a cashier scanning items. Tell the total price, ask about payment method, and offer a receipt or bag.",
+      "Customer": "You are buying items. Ask about prices if needed, pay for your items, and request a receipt or bag."
+    },
+    "roles": ["Cashier", "Customer"],
+    "image": "assets/images/at_the_supermarket.png",
+    "keywords": ["price", "total", "receipt", "card"]
+  },
+  {
+    "id": "buying_clothes",
+    "title": "Buying clothes",
+    "description": "Helping the customer find the right clothes.",
+    "setting": "Inside a clothing store near the fitting rooms.",
+    "role_descriptions": {
+      "Salesperson": "You are helping a customer find clothes. Suggest sizes, colors, and styles, and explain the return policy.",
+      "Customer": "You are shopping for clothes. Ask for your size, try items on, ask about colors and price, and decide what to buy."
+    },
+    "roles": ["Salesperson", "Customer"],
+    "image": "assets/images/buying_clothes.png",
+    "keywords": ["size", "fit", "color", "changing room"]
+  },
+  {
+    "id": "hair_salon",
+    "title": "Hair salon",
+    "description": "Trying to get a haircut.",
+    "setting": "Inside a hair salon during an appointment.",
+    "role_descriptions": {
+      "Hair Stylist": "You are a stylist consulting a client. Ask what style they want, confirm length, and give professional suggestions.",
+      "Customer": "You are getting a haircut. Describe the style you want, how much to cut, and confirm if you want washing or styling."
+    },
+    "roles": ["Hair Stylist", "Customer"],
+    "image": "assets/images/hair_salon.png",
+    "keywords": ["haircut", "style", "shorter", "appointment"]
+  },
+  {
+    "id": "police_station",
+    "title": "At the police station",
+    "description": "Trying to report a robbery or ask for help.",
+    "setting": "At a police station front desk.",
+    "role_descriptions": {
+      "Policeman": "You are a police officer taking a report. Ask what happened, when and where it occurred, and request identification details.",
+      "Tourist": "You are reporting a problem. Explain what happened clearly, describe what was stolen, and answer the officer’s questions."
+    },
+    "roles": ["Policeman", "Tourist"],
+    "image": "assets/images/police_station.png",
+    "keywords": ["robbery", "stolen", "passport", "report"]
+  },
+  {
+    "id": "lost_luggage",
+    "title": "Lost luggage",
+    "description": "Trying to report or find lost luggage.",
+    "setting": "At the airport lost baggage desk.",
+    "role_descriptions": {
+      "Airport Staff": "You are airport staff assisting a traveler. Ask for flight details, describe the claim process, and explain next steps.",
+      "Traveler": "You are reporting lost luggage. Provide your flight number, describe your bag, and ask how long it will take to recover it."
+    },
+    "roles": ["Airport Staff", "Traveler"],
+    "image": "assets/images/lost_luggage.png",
+    "keywords": ["luggage", "lost", "flight number", "claim"]
+  },
+  {
+    "id": "at_the_airport",
+    "title": "At the airport",
+    "description": "Trying to check in for a flight.",
+    "setting": "At the airport check-in and security area.",
+    "role_descriptions": {
+      "Airport Security": "You are airport staff checking documents. Ask for passport and boarding pass and give instructions about security.",
+      "Traveler": "You are preparing for your flight. Show your documents, answer questions, and ask where to go next."
+    },
+    "roles": ["Airport Security", "Traveler"],
+    "image": "assets/images/at_the_airport.png",
+    "keywords": ["passport", "boarding pass", "check-in"]
+  },
+  {
+    "id": "renting_a_car",
+    "title": "Renting a car",
+    "description": "Renting a car and asking about prices and insurance.",
+    "setting": "At a car rental desk.",
+    "role_descriptions": {
+      "Salesperson": "You are assisting a customer with renting a car. Explain pricing, insurance options, and required documents.",
+      "Customer": "You want to rent a car. Ask about available models, price, insurance coverage, and return conditions."
+    },
+    "roles": ["Salesperson", "Customer"],
+    "image": "assets/images/renting_a_car.png",
+    "keywords": ["rental", "insurance", "license"]
+  },
+  {
+    "id": "making_friends",
+    "title": "Making friends",
+    "description": "Starting a friendly conversation.",
+    "setting": "In a casual place like a park or cafe.",
+    "role_descriptions": {
+      "You": "You are meeting someone new. Introduce yourself, talk about hobbies, and ask friendly questions.",
+      "New Friend": "You are meeting someone for the first time. Introduce yourself, share your interests, and respond warmly."
+    },
+    "roles": ["You", "New Friend"],
+    "image": "assets/images/making_friends.png",
+    "keywords": ["introduce", "hobbies", "nice to meet you"]
+  },
+  {
+    "id": "job_interview",
+    "title": "Job interview",
+    "description": "Answering interview questions and talking about skills.",
+    "setting": "In a professional office interview room.",
+    "role_descriptions": {
+      "Interviewer": "You are interviewing a candidate. Ask about experience, skills, strengths, and future goals.",
+      "Candidate": "You are applying for a job. Answer questions confidently, explain your experience, and highlight your strengths."
+    },
+    "roles": ["Interviewer", "Candidate"],
+    "image": "assets/images/job_interview.png",
+    "keywords": ["experience", "skills", "strengths"]
+  }
+]

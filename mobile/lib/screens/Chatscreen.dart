@@ -15,12 +15,12 @@ class ChatDetailScreen extends StatefulWidget {
   final List<Map<String, dynamic>> messages;
 
   const ChatDetailScreen({
-    Key? key,
+    super.key,
     required this.currentUserId,
     required this.receiverId,
     required this.receiverName,
     required this.messages,
-  }) : super(key: key);
+  });
 
   @override
   State<ChatDetailScreen> createState() => _ChatScreenState();
@@ -129,7 +129,7 @@ class _ChatScreenState extends State<ChatDetailScreen>
 
           _showLuxuryDialog(
             title: "✍️ Improve your explanation",
-            message: "AI feedback${score.isNotEmpty ? ' (score: $score)' : ''}:\n$feedback${issues.isNotEmpty ? '\n\nIssues:\n- ' + issues.join('\n- ') : ''}",
+            message: "AI feedback${score.isNotEmpty ? ' (score: $score)' : ''}:\n$feedback${issues.isNotEmpty ? '\n\nIssues:\n- ${issues.join('\n- ')}' : ''}",
             icon: Icons.auto_fix_high,
             gradient: const LinearGradient(
               colors: [Colors.purpleAccent, Colors.blueAccent],
@@ -710,7 +710,7 @@ class _ChatScreenState extends State<ChatDetailScreen>
   }
 
   // ================== PEER HINT EDITOR (receiver writes hint) ==================
-  void _openPeerHintEditor(String messageId, int hintsLeft, {String initialText = ""}) {
+  void _openPeerHintEditor(String messageId, int hintsLeft) {
     final ctrl = TextEditingController(text: _retryDrafts[messageId] ?? "");
     showDialog(
       context: context,
@@ -1007,9 +1007,9 @@ class _ChatScreenState extends State<ChatDetailScreen>
                       ),
                       elevation: 0,
                     ),
-                    child: Row(
+                    child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
+                      children: [
                         Icon(Icons.tips_and_updates,
                             color: Colors.white, size: 18),
                         SizedBox(width: 8),

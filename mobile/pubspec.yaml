@@ -40,6 +40,9 @@ dependencies:
   http_parser: ^4.0.2
   shimmer: ^3.0.0
   web_socket_channel: ^2.2.0
+  flutter_tts: ^4.2.0
+  just_audio: ^0.9.40
+  audioplayers: ^6.1.0
 
 
 dev_dependencies:
@@ -61,7 +64,8 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/fluentz_logo.png
+    - assets/images/ 
+    - assets/scenarios/scenarios.json
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
