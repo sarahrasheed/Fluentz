@@ -2,15 +2,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:mobile/screens/app_shell.dart';
 
 import '../theme/fluentz_colors.dart';
 import '../widgets/auth_feedback.dart';
 import '../widgets/assessment_progress.dart';
 import '../widgets/assessment_option_tile.dart';
 
-import 'home_screen.dart';
-
+import 'MatchingResultsScreen.dart';
 class AiAssessmentScreen extends StatefulWidget {
   const AiAssessmentScreen({
     super.key,
@@ -149,7 +147,7 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
 
     final opts = data["options"];
     _options =
-        (opts is List) ? opts.map((e) => e.toString()).toList() : const [];
+    (opts is List) ? opts.map((e) => e.toString()).toList() : const [];
 
     _selectedIndex = null;
 
@@ -307,15 +305,18 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
       return;
     }
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => AppShell(userId: widget.userId)),
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => MatchingResultsScreen(
+          userId: widget.userId.toString(), userName: '', // ✅ adjust if your constructor differs
+        ),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    const borderColor = FluentzColors.navy;
+    final borderColor = FluentzColors.navy;
 
     return Scaffold(
       backgroundColor: FluentzColors.lightYellow,
@@ -388,7 +389,7 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
   }
 
   Widget _buildQuestion(Color borderColor) {
-    final questionKey = "${_step}_${_type}_$_prompt";
+    final questionKey = "${_step}_${_type}_${_prompt}";
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -488,8 +489,8 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
             onPressed: _loading
                 ? null
                 : (_revealed
-                    ? (_lastWasCorrect ? null : _continueNext)
-                    : (_selectedIndex == null ? null : _checkAnswer)),
+                ? (_lastWasCorrect ? null : _continueNext)
+                : (_selectedIndex == null ? null : _checkAnswer)),
             style: ElevatedButton.styleFrom(
               backgroundColor: FluentzColors.navy,
               foregroundColor: Colors.white,
@@ -573,7 +574,7 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children:
-                      _strengths.map((s) => _chip(_prettySkill(s))).toList(),
+                  _strengths.map((s) => _chip(_prettySkill(s))).toList(),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -590,7 +591,7 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children:
-                      _weaknesses.map((w) => _chip(_prettySkill(w))).toList(),
+                  _weaknesses.map((w) => _chip(_prettySkill(w))).toList(),
                 ),
               ],
             ],
@@ -620,5 +621,3 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
     );
   }
 }
-
-

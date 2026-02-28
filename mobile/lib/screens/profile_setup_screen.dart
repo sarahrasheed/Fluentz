@@ -505,7 +505,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: DropdownButtonFormField<String>(
-                      initialValue: _gender, // ✅ FIXED (was initialValue)
+                      value: _gender, // ✅ FIXED (was initialValue)
                       decoration: _dec("Gender", Icons.person_outline),
                       items: const [
                         DropdownMenuItem(value: "male", child: Text("Male")),
@@ -544,7 +544,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               const SizedBox(height: 10),
 
               DropdownButtonFormField<int>(
-                initialValue: _nativeLanguageId, // ✅ FIXED (was initialValue)
+                value: _nativeLanguageId, // ✅ FIXED (was initialValue)
                 decoration: _dec("Native language (required)", Icons.language_outlined),
                 items: _languages
                     .map((l) => DropdownMenuItem<int>(value: l.id, child: Text(l.name)))
@@ -555,7 +555,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               const SizedBox(height: 12),
 
               DropdownButtonFormField<int>(
-                initialValue: _targetLanguageId, // ✅ FIXED (was initialValue)
+                value: _targetLanguageId, // ✅ FIXED (was initialValue)
                 decoration: _dec("Target language (required)", Icons.flag_outlined),
                 items: _languages
                     .map((l) => DropdownMenuItem<int>(value: l.id, child: Text(l.name)))

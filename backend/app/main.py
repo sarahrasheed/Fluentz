@@ -6,14 +6,12 @@ from datetime import datetime, timedelta
 from .connection import router as connection_router
 from .ws import router as ws_router
 import json
+from .dailyChallenges import router as daily_challenges_router
 from .matching_service import get_recommendations
 import uuid
 import shutil
 from dotenv import load_dotenv
-from .scenario_api import router as scenario_router
-from .tts_api import router as tts_router
-load_dotenv(override=True)
-
+load_dotenv(dotenv_path=r"C:\Users\hp\Desktop\Fluentz\backend\.env", override=True)
 # NEW for stateless assessment
 import os
 import base64
@@ -31,7 +29,10 @@ from .models import (
     UserInterest,
     Language,
     Interest,
+    AnswerOnePayload,
+    SubmitResponse,
 )
+
 from .schemas import (
     RegisterIn, RegisterOut,
     VerifyOtpIn, ResendOtpIn,
@@ -52,8 +53,7 @@ from .ai_test import make_item, harder, easier
 app = FastAPI(title="Fluentz API")
 app.include_router(connection_router)
 app.include_router(ws_router)
-app.include_router(scenario_router)
-app.include_router(tts_router)
+app.include_router(daily_challenges_router)
 # =========================
 # Uploads (Profile Photos)
 # =========================
@@ -682,3 +682,5 @@ def ai_assessment_answer(payload: AiAssessmentAnswerIn, db: Session = Depends(ge
         "state_token": next_state_token,
         "answer_key": next_answer_key
     }
+
+

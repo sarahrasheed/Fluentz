@@ -2,13 +2,12 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:mobile/screens/app_shell.dart';
 import 'forgot_password_screen.dart';
 import '../theme/fluentz_colors.dart';
 import '../widgets/auth_shell.dart';
 import 'register_screen.dart';
 import '../widgets/auth_feedback.dart';
-import 'home_screen.dart';
+import 'MatchingResultsScreen.dart';
 
 class AfterLoginScreen extends StatelessWidget {
   const AfterLoginScreen({super.key, required this.userJson});
@@ -107,7 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide:
-            const BorderSide(color: FluentzColors.lightBlue, width: 1.6),
+        const BorderSide(color: FluentzColors.lightBlue, width: 1.6),
       ),
     );
   }
@@ -166,17 +165,20 @@ class _LoginScreenState extends State<LoginScreen> {
       if (res.statusCode >= 200 && res.statusCode < 300) {
         if (!mounted) return;
         final userId = (data["user_id"] as num).toInt();
-        final userName =
-            (data["login_name"] ?? data["email"] ?? "Unknown").toString();
+        final userName = (data["login_name"]  ?? data["email"] ?? "Unknown").toString();
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => AppShell(userId: userId)),
+          MaterialPageRoute(
+            builder: (_) => MatchingResultsScreen(
+              userId: userId.toString(),
+              userName: userName,),
+          ),
         );
         return;
       }
 
       final detail =
-          (data["detail"] ?? data["message"] ?? "").toString().trim();
+      (data["detail"] ?? data["message"] ?? "").toString().trim();
       showAuthError(
         context,
         detail.isNotEmpty
@@ -253,15 +255,15 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             child: _loading
                 ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white),
-                  )
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                  strokeWidth: 2, color: Colors.white),
+            )
                 : const Text(
-                    "Login",
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-                  ),
+              "Login",
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
           ),
           const SizedBox(height: 12),
           OutlinedButton(

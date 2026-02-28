@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-
-import 'Chatscreen.dart';
+import 'package:mobile/theme/fluentz_colors.dart' hide FluentzColors;
+import 'Chatscreen.dart' hide FluentzColors;
 import '../theme/fluentz_colors.dart';
 import 'Connection.dart';
 
@@ -167,7 +167,7 @@ class _Header extends StatelessWidget {
               children: [
                 Text(
                   title.toUpperCase(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: FluentzColors.hotYellow,
                     fontSize: 24,
                     fontWeight: FontWeight.w900,
@@ -408,7 +408,7 @@ class _ConnectionCard extends StatelessWidget {
                             ),
                             child: Text(
                               unread > 99 ? "99+" : "$unread",
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: FluentzColors.navy,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w900,

@@ -20,7 +20,7 @@ class ConnectionRequestCreate(BaseModel):
     target_language: str
     sender_name: str
     receiver_name: str
-    reasons: List[str] = []
+
 
 
 class ConnectionRequestDB(ConnectionRequestCreate):
@@ -82,8 +82,7 @@ async def send_request(req: ConnectionRequestCreate):
     sender_name = req.sender_name.strip()
     receiver_name = req.receiver_name.strip()
 
-    # ✅ تنظيف الأسباب
-    reasons = [r.strip() for r in (req.reasons or []) if str(r).strip()]
+
 
     if sender == receiver:
         raise HTTPException(400, "Cannot send request to yourself")
@@ -106,7 +105,6 @@ async def send_request(req: ConnectionRequestCreate):
         "receiver_id": receiver,
         "receiver_name": receiver_name,
         "target_language": target_language,
-        "reasons": reasons,
         "status": "pending",
         "created_at": datetime.utcnow()
     }
@@ -121,7 +119,6 @@ async def send_request(req: ConnectionRequestCreate):
             "receiver_id": receiver,
             "receiver_name": receiver_name,
             "target_language": target_language,
-            "reasons": reasons,
             "request_id": str(res.inserted_id),
         }
     })

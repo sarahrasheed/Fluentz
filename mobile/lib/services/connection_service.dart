@@ -126,7 +126,6 @@ class ConnectionService {
         "receiver_id": receiverId.trim().toLowerCase(),
         "receiver_name": receiverName.trim(),
         "target_language": targetLanguage.trim().toLowerCase(),
-        "reasons": reasons,
       }),
     );
 

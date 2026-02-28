@@ -47,7 +47,7 @@ class WelcomeAssessmentScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    const Text(
+                    Text(
                       "Your profile is set up.\nNext, take a short placement test so we can personalize your learning path.",
                       textAlign: TextAlign.center,
                       style: TextStyle(

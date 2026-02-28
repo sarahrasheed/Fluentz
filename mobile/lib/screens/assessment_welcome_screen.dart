@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/fluentz_colors.dart';
 import 'ai_assessment_screen.dart';
-import 'home_screen.dart';
-import 'app_shell.dart';
+import 'MatchingResultsScreen.dart';
 
 class AssessmentWelcomeScreen extends StatelessWidget {
   const AssessmentWelcomeScreen({
@@ -97,7 +96,9 @@ class AssessmentWelcomeScreen extends StatelessWidget {
                           Navigator.pushReplacement(
                             context,
                             MaterialPageRoute(
-                                builder: (_) => AppShell(userId: userId)),
+                              builder: (_) =>
+                                  MatchingResultsScreen(userId: userId.toString(),userName:'' ,),
+                            ),
                           );
                         },
                       ),
