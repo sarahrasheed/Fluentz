@@ -30,7 +30,6 @@ class ScenarioChatScreen extends StatefulWidget {
   final String aiRole;
   final List<String> keywords;
 
-  // Optional
   final String setting;
   final int userId;
 
@@ -42,6 +41,7 @@ class _ScenarioChatScreenState extends State<ScenarioChatScreen> {
   static const int _backendPort = 8000;
 
   final TextEditingController _controller = TextEditingController();
+  final ScrollController _scroll = ScrollController();
 
   bool _starting = true;
   bool _sending = false;
@@ -49,7 +49,6 @@ class _ScenarioChatScreenState extends State<ScenarioChatScreen> {
   String? _sessionId;
   final List<_Msg> _messages = [];
 
-  // Professional TTS playback (audio bytes returned with scenario endpoints)
   final AudioPlayer _audioPlayer = AudioPlayer();
   bool _ttsEnabled = true;
 
@@ -68,7 +67,18 @@ class _ScenarioChatScreenState extends State<ScenarioChatScreen> {
   void dispose() {
     _audioPlayer.dispose();
     _controller.dispose();
+    _scroll.dispose();
     super.dispose();
+  }
+
+  Future<void> _scrollToBottom() async {
+    await Future.delayed(const Duration(milliseconds: 30));
+    if (!mounted || !_scroll.hasClients) return;
+    _scroll.animateTo(
+      _scroll.position.maxScrollExtent + 90,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
   }
 
   Future<void> _startScenario() async {
@@ -76,22 +86,20 @@ class _ScenarioChatScreenState extends State<ScenarioChatScreen> {
 
     try {
       final url = Uri.parse("${_baseUrl()}/scenario/start");
-
-      final body = {
-        "user_id": widget.userId,
-        "scenario_id": widget.scenarioId,
-        "title": widget.scenarioTitle,
-        "setting": widget.setting.isNotEmpty ? widget.setting : "Unknown setting",
-        "description": widget.description,
-        "user_role": widget.userRole,
-        "ai_role": widget.aiRole,
-        "keywords": widget.keywords,
-      };
-
       final res = await http.post(
         url,
         headers: const {"Content-Type": "application/json"},
-        body: jsonEncode(body),
+        body: jsonEncode({
+          "user_id": widget.userId,
+          "scenario_id": widget.scenarioId,
+          "title": widget.scenarioTitle,
+          "setting":
+              widget.setting.isNotEmpty ? widget.setting : "Unknown setting",
+          "description": widget.description,
+          "user_role": widget.userRole,
+          "ai_role": widget.aiRole,
+          "keywords": widget.keywords,
+        }),
       );
 
       if (!mounted) return;
@@ -105,25 +113,127 @@ class _ScenarioChatScreenState extends State<ScenarioChatScreen> {
       final data = jsonDecode(res.body) as Map<String, dynamic>;
       _sessionId = data["session_id"]?.toString();
 
-      final reply = data["reply"]?.toString() ?? "";
-      final audioB64 = data["audio_base64"]?.toString() ?? "";
-
       setState(() {
         _messages.clear();
-        if (reply.isNotEmpty) {
-          _messages.add(_Msg(fromAi: true, text: reply));
-        }
         _starting = false;
       });
 
-      // 🔊 Play immediately (no second request)
-      if (audioB64.isNotEmpty) {
-        await _playAudioBase64(audioB64);
-      }
+      _appendReplies(data);
+      await _scrollToBottom();
     } catch (_) {
       if (!mounted) return;
       setState(() => _starting = false);
-      showAuthError(context, "Cannot reach server. Make sure backend is running.");
+      showAuthError(
+          context, "Cannot reach server. Make sure backend is running.");
+    }
+  }
+
+  void _appendReplies(Map<String, dynamic> data) async {
+    final replies = data["replies"];
+    if (replies is! List) return;
+
+    for (final r in replies) {
+      if (r is! Map) continue;
+
+      final fromAi = (r["from_ai"] ?? true) == true;
+      final kind = (r["kind"] ?? (fromAi ? "chat" : "user")).toString();
+      final text = (r["text"] ?? "").toString();
+      final audioB64 = (r["audio_base64"] ?? "").toString();
+
+      final highlightsRaw = r["highlights"];
+      final highlights = <_Highlight>[];
+      if (highlightsRaw is List) {
+        for (final h in highlightsRaw) {
+          if (h is Map) {
+            final s = int.tryParse("${h["start"]}") ?? -1;
+            final e = int.tryParse("${h["end"]}") ?? -1;
+            final suggest = (h["suggest"] ?? "").toString();
+            if (s >= 0 && e > s && e <= text.length) {
+              highlights.add(_Highlight(start: s, end: e, suggest: suggest));
+            }
+          }
+        }
+      }
+
+      if (text.trim().isEmpty) continue;
+
+      setState(() {
+        _messages.add(_Msg(
+          localId: DateTime.now().microsecondsSinceEpoch.toString(),
+          fromAi: fromAi,
+          kind: kind,
+          text: text,
+          highlights: highlights,
+        ));
+      });
+
+      if (audioB64.trim().isNotEmpty) {
+        await _playAudioBase64(audioB64);
+      }
+    }
+  }
+
+  void _appendRepliesWithLocalUserUpdate(
+    Map<String, dynamic> data, {
+    required String localUserId,
+  }) async {
+    final replies = data["replies"];
+    if (replies is! List) return;
+
+    for (final r in replies) {
+      if (r is! Map) continue;
+
+      final fromAi = (r["from_ai"] ?? true) == true;
+      final kind = (r["kind"] ?? (fromAi ? "chat" : "user")).toString();
+      final text = (r["text"] ?? "").toString();
+      final audioB64 = (r["audio_base64"] ?? "").toString();
+
+      // parse highlights
+      final highlightsRaw = r["highlights"];
+      final highlights = <_Highlight>[];
+      if (highlightsRaw is List) {
+        for (final h in highlightsRaw) {
+          if (h is Map) {
+            final s = int.tryParse("${h["start"]}") ?? -1;
+            final e = int.tryParse("${h["end"]}") ?? -1;
+            final suggest = (h["suggest"] ?? "").toString();
+            if (s >= 0 && e > s && e <= text.length) {
+              highlights.add(_Highlight(start: s, end: e, suggest: suggest));
+            }
+          }
+        }
+      }
+
+      // ✅ If backend echoes the user message, DON'T add a second bubble.
+      // Instead: update the already-shown user bubble (same localUserId) with highlights.
+      if (!fromAi && (kind == "user")) {
+        final idx = _messages.lastIndexWhere((m) => m.localId == localUserId);
+        if (idx != -1) {
+          setState(() {
+            _messages[idx] = _messages[idx].copyWith(
+              highlights: highlights,
+            );
+          });
+        }
+        continue;
+      }
+
+      // normal AI replies
+      if (text.trim().isEmpty) continue;
+
+      setState(() {
+        _messages.add(_Msg(
+          localId: DateTime.now().microsecondsSinceEpoch.toString(),
+          fromAi: fromAi,
+          kind: kind,
+          text: text,
+          highlights: const [],
+        ));
+      });
+
+      if (audioB64.trim().isNotEmpty) {
+        await _playAudioBase64(audioB64);
+      }
     }
   }
 
@@ -136,15 +246,28 @@ class _ScenarioChatScreenState extends State<ScenarioChatScreen> {
       return;
     }
 
+    // ✅ create a local id for this outgoing user message
+    final localId = DateTime.now().microsecondsSinceEpoch.toString();
+
     setState(() {
       _sending = true;
-      _messages.add(_Msg(fromAi: false, text: text));
+
+      // ✅ show user message immediately (no highlights yet)
+      _messages.add(_Msg(
+        localId: localId,
+        fromAi: false,
+        kind: "user",
+        text: text,
+        highlights: const [],
+      ));
+
       _controller.clear();
     });
 
+    await _scrollToBottom();
+
     try {
       final url = Uri.parse("${_baseUrl()}/scenario/message");
-
       final res = await http.post(
         url,
         headers: const {"Content-Type": "application/json"},
@@ -163,20 +286,12 @@ class _ScenarioChatScreenState extends State<ScenarioChatScreen> {
       }
 
       final data = jsonDecode(res.body) as Map<String, dynamic>;
-      final reply = data["reply"]?.toString() ?? "";
-      final audioB64 = data["audio_base64"]?.toString() ?? "";
+      setState(() => _sending = false);
 
-      setState(() {
-        if (reply.isNotEmpty) {
-          _messages.add(_Msg(fromAi: true, text: reply));
-        }
-        _sending = false;
-      });
+      // ✅ apply the response: update the just-sent user message with highlights, and add AI replies
+      _appendRepliesWithLocalUserUpdate(data, localUserId: localId);
 
-      // 🔊 Play immediately (no second request)
-      if (audioB64.isNotEmpty) {
-        await _playAudioBase64(audioB64);
-      }
+      await _scrollToBottom();
     } catch (_) {
       if (!mounted) return;
       setState(() => _sending = false);
@@ -192,14 +307,10 @@ class _ScenarioChatScreenState extends State<ScenarioChatScreen> {
     try {
       final Uint8List bytes = base64Decode(s);
 
-      // Stop previous playback to avoid overlap
       await _audioPlayer.stop();
-
-      // Play from bytes
+      await _audioPlayer.setVolume(1.0); // max app volume
       await _audioPlayer.play(BytesSource(bytes));
-    } catch (_) {
-      // ignore
-    }
+    } catch (_) {}
   }
 
   @override
@@ -210,19 +321,15 @@ class _ScenarioChatScreenState extends State<ScenarioChatScreen> {
         backgroundColor: FluentzColors.lightYellow,
         elevation: 0,
         foregroundColor: FluentzColors.navy,
-        title: Text(
-          widget.scenarioTitle,
-          style: const TextStyle(fontWeight: FontWeight.w900),
-        ),
+        title: Text(widget.scenarioTitle,
+            style: const TextStyle(fontWeight: FontWeight.w900)),
         actions: [
           IconButton(
             tooltip: _ttsEnabled ? "Mute voice" : "Unmute voice",
             icon: Icon(_ttsEnabled ? Icons.volume_up : Icons.volume_off),
             onPressed: () async {
               setState(() => _ttsEnabled = !_ttsEnabled);
-              if (!_ttsEnabled) {
-                await _audioPlayer.stop();
-              }
+              if (!_ttsEnabled) await _audioPlayer.stop();
             },
           ),
           IconButton(
@@ -242,12 +349,12 @@ class _ScenarioChatScreenState extends State<ScenarioChatScreen> {
               children: [
                 Expanded(
                   child: ListView.builder(
+                    controller: _scroll,
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                     itemCount: _messages.length + (_sending ? 1 : 0),
                     itemBuilder: (_, i) {
-                      if (_sending && i == _messages.length) {
+                      if (_sending && i == _messages.length)
                         return const _TypingBubble();
-                      }
                       return _ChatBubble(m: _messages[i]);
                     },
                   ),
@@ -262,7 +369,8 @@ class _ScenarioChatScreenState extends State<ScenarioChatScreen> {
                           decoration: BoxDecoration(
                             color: Colors.white.withOpacity(0.95),
                             borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: FluentzColors.navy.withOpacity(0.08)),
+                            border: Border.all(
+                                color: FluentzColors.navy.withOpacity(0.08)),
                           ),
                           child: TextField(
                             controller: _controller,
@@ -288,8 +396,10 @@ class _ScenarioChatScreenState extends State<ScenarioChatScreen> {
                           backgroundColor: FluentzColors.navy,
                           foregroundColor: Colors.white,
                           elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 14),
                         ),
                         child: const Icon(Icons.send, size: 18),
                       ),
@@ -302,12 +412,174 @@ class _ScenarioChatScreenState extends State<ScenarioChatScreen> {
       ),
     );
   }
+
+  Future<void> _finishScenarioAndReward({
+  required int turns,
+  required int mistakesTotal,
+  required int mistakesFixed,
+  required int hintsUsed,
+}) async {
+  try {
+    final url = Uri.parse("${_baseUrl()}/scenario/finish");
+
+    final res = await http.post(
+      url,
+      headers: const {"Content-Type": "application/json"},
+      body: jsonEncode({
+        "user_id": widget.userId.toString(),
+        "session_id": _sessionId,
+        "scenario_id": widget.scenarioId,
+        "title": widget.scenarioTitle,
+        "turns": turns,
+        "mistakes_total": mistakesTotal,
+        "mistakes_fixed": mistakesFixed,
+        "hints_used": hintsUsed,
+      }),
+    );
+
+    if (!mounted) return;
+
+    if (res.statusCode != 200) {
+      showAuthError(context, "Failed to save scenario points: ${res.body}");
+      return;
+    }
+
+    final data = jsonDecode(res.body) as Map<String, dynamic>;
+    final gained = data["points_gained"] ?? 0;
+    final total = data["total_points"] ?? 0;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => Container(
+        padding: const EdgeInsets.all(16),
+        margin: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text("Scenario completed 🎉",
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+            const SizedBox(height: 10),
+            Text("+$gained points",
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 22)),
+            const SizedBox(height: 6),
+            Text("Total points: $total",
+                style: TextStyle(color: FluentzColors.navy.withOpacity(.7), fontWeight: FontWeight.w700)),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: FluentzColors.navy,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: () {
+                  Navigator.pop(context); // close sheet
+                  Navigator.pop(context); // exit scenario chat
+                },
+                child: const Text("Done", style: TextStyle(fontWeight: FontWeight.w900)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  } catch (_) {
+    if (!mounted) return;
+    showAuthError(context, "Network error while saving scenario points.");
+  }
+}
+}
+
+class _Highlight {
+  final int start;
+  final int end;
+  final String suggest;
+  const _Highlight({required this.start, required this.end, required this.suggest});
+}
+
+/// Builds text spans with red underline (only the wrong part).
+List<TextSpan> _buildHighlightedSpans({
+  required String text,
+  required List<_Highlight> highlights,
+  required TextStyle baseStyle,
+}) {
+  if (highlights.isEmpty) {
+    return [TextSpan(text: text, style: baseStyle)];
+  }
+
+  // sort + clamp
+  final hs = [...highlights]
+    ..sort((a, b) => a.start.compareTo(b.start));
+
+  final spans = <TextSpan>[];
+  int cursor = 0;
+
+  for (final h in hs) {
+    final s = h.start.clamp(0, text.length);
+    final e = h.end.clamp(0, text.length);
+    if (e <= s) continue;
+
+    if (cursor < s) {
+      spans.add(TextSpan(text: text.substring(cursor, s), style: baseStyle));
+    }
+
+    spans.add(
+      TextSpan(
+        text: text.substring(s, e),
+        style: baseStyle.copyWith(
+          color: Colors.red,
+          decoration: TextDecoration.underline,
+          decorationColor: Colors.red,
+          decorationThickness: 2,
+        ),
+      ),
+    );
+
+    cursor = e;
+  }
+
+  if (cursor < text.length) {
+    spans.add(TextSpan(text: text.substring(cursor), style: baseStyle));
+  }
+
+  return spans;
 }
 
 class _Msg {
+  final String localId; // used to update the same user bubble after response
   final bool fromAi;
+  final String kind; // user | chat | tip | alert | correction
   final String text;
-  _Msg({required this.fromAi, required this.text});
+  final List<_Highlight> highlights;
+
+  const _Msg({
+    required this.localId,
+    required this.fromAi,
+    required this.kind,
+    required this.text,
+    this.highlights = const [],
+  });
+
+  _Msg copyWith({
+    String? text,
+    List<_Highlight>? highlights,
+    String? kind,
+  }) {
+    return _Msg(
+      localId: localId,
+      fromAi: fromAi,
+      kind: kind ?? this.kind,
+      text: text ?? this.text,
+      highlights: highlights ?? this.highlights,
+    );
+  }
 }
 
 class _ChatBubble extends StatelessWidget {
@@ -317,6 +589,14 @@ class _ChatBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isAi = m.fromAi;
+
+    final baseStyle = TextStyle(
+      color: isAi ? FluentzColors.navy : Colors.white,
+      fontWeight: FontWeight.w600,
+      height: 1.25,
+    );
+
+    final showHighlights = !isAi && m.highlights.isNotEmpty;
 
     return Align(
       alignment: isAi ? Alignment.centerLeft : Alignment.centerRight,
@@ -329,14 +609,17 @@ class _ChatBubble extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: FluentzColors.navy.withOpacity(0.06)),
         ),
-        child: Text(
-          m.text,
-          style: TextStyle(
-            color: isAi ? FluentzColors.navy : Colors.white,
-            fontWeight: FontWeight.w600,
-            height: 1.25,
-          ),
-        ),
+        child: showHighlights
+            ? RichText(
+                text: TextSpan(
+                  children: _buildHighlightedSpans(
+                    text: m.text,
+                    highlights: m.highlights,
+                    baseStyle: baseStyle,
+                  ),
+                ),
+              )
+            : Text(m.text, style: baseStyle),
       ),
     );
   }
@@ -368,3 +651,4 @@ class _TypingBubble extends StatelessWidget {
     );
   }
 }
+

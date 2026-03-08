@@ -11,13 +11,19 @@ from .matching_service import get_recommendations
 import uuid
 import shutil
 from dotenv import load_dotenv
-load_dotenv(dotenv_path=r"C:\Users\hp\Desktop\Fluentz\backend\.env", override=True)
-# NEW for stateless assessment
+load_dotenv(override=True)
 import os
 import base64
 import hmac
 import hashlib
 from pydantic import BaseModel
+from .scenario_api import router as scenario_router
+from .tts_api import router as tts_router
+from .scenario_points import router as scenario_points_router
+from .profile_api import router as profile_router
+from pathlib import Path
+from .games.build_sentence.service import router as build_sentence_router
+from .games.listen_select.service import router as listen_select_router
 
 from .db import get_db
 from .models import (
@@ -54,17 +60,29 @@ app = FastAPI(title="Fluentz API")
 app.include_router(connection_router)
 app.include_router(ws_router)
 app.include_router(daily_challenges_router)
+app.include_router(scenario_router)
+app.include_router(tts_router)
+app.include_router(scenario_points_router)
+app.include_router(profile_router)
+app.include_router(build_sentence_router)
+app.include_router(listen_select_router)
+
 # =========================
 # Uploads (Profile Photos)
 # =========================
 UPLOAD_DIR = "uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
-
-# Serve uploaded files
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
+
+BASE_DIR = Path(__file__).resolve().parent
+STATIC_DIR = BASE_DIR / "static"
+
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 OTP_EXPIRE_MINUTES = 10
 OTP_ATTEMPTS = 5
+
 
 # =========================
 # Health
@@ -73,7 +91,16 @@ OTP_ATTEMPTS = 5
 def health():
     return {"status": "ok"}
 
+from app.core.databases import GAME_ITEMS
 
+@app.get("/debug/listen-items")
+async def debug_listen_items():
+    count = await GAME_ITEMS.count_documents({"game_type": "listen_select"})
+    one = await GAME_ITEMS.find_one({"game_type": "listen_select"})
+    return {
+        "count": count,
+        "sample": one,
+    }
 # =========================
 # Auth: Register
 # =========================

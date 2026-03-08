@@ -1,4 +1,3 @@
-// challenge_player_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -6,9 +5,8 @@ import '../providers/daily_challenge_provider.dart';
 import '../models/question.dart';
 import '../l10n/dc_strings.dart';
 import 'challenge_result_screen.dart';
-
-// ✅ عدّل المسار حسب مكان ملف الألوان عندك
 import '../theme/fluentz_colors.dart';
+import '../widgets/background_blobs.dart';
 
 class ChallengePlayerScreen extends StatefulWidget {
   const ChallengePlayerScreen({super.key});
@@ -54,26 +52,36 @@ class _ChallengePlayerScreenState extends State<ChallengePlayerScreen> {
       return Directionality(
         textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
         child: Scaffold(
-          backgroundColor: FluentzColors.bgMain,
+          backgroundColor: FluentzColors.lightYellow,
+          extendBodyBehindAppBar: true,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
+            scrolledUnderElevation: 0,
+            surfaceTintColor: Colors.transparent,
             title: Text(
               s.playerTitle,
               style: const TextStyle(
                 fontWeight: FontWeight.w900,
-                color: FluentzColors.textPrimary,
+                color: FluentzColors.navy,
               ),
             ),
           ),
-          body: const Center(
-            child: Text(
-              "No question available",
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: FluentzColors.textSecondary,
+          body: Stack(
+            children: [
+              const BackgroundBlobs(),
+              const SafeArea(
+                child: Center(
+                  child: Text(
+                    "No question available",
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: FluentzColors.navy,
+                    ),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
         ),
       );
@@ -89,122 +97,121 @@ class _ChallengePlayerScreenState extends State<ChallengePlayerScreen> {
 
     final total = p.challenge!.questions.length;
     final idx = p.currentIndex;
-
-    // ✅ progress حسب عدد الأسئلة اللي خلصت (locked)
     final answered = p.answeredCount;
     final progress = total == 0 ? 0.0 : (answered / total).clamp(0.0, 1.0);
 
-    // ✅ زر بعد lock:
-    // - إذا كل الأسئلة Locked => Finish
-    // - غير هيك => Next (حتى لو إنتِ بآخر index)
     final bool canFinish = locked && p.allLocked;
 
     return Directionality(
       textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        backgroundColor: FluentzColors.bgMain,
+        backgroundColor: FluentzColors.lightYellow,
+        extendBodyBehindAppBar: true,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
           title: Text(
             s.playerTitle,
             style: const TextStyle(
               fontWeight: FontWeight.w900,
-              color: FluentzColors.textPrimary,
+              color: FluentzColors.navy,
             ),
           ),
           actions: [
             _iconPillButton(
               tooltip: s.exit,
-              icon: Icons.close,
+              icon: Icons.close_rounded,
               onTap: () => Navigator.pop(context),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 10),
           ],
         ),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-            child: Column(
-              children: [
-                _TopBar(
-                  current: idx + 1,
-                  total: total,
-                  timeLeft: p.timeLeftText(),
-                  progress: progress,
-                ),
-                const SizedBox(height: 12),
-
-                _QuestionCard(
-                  question: q,
-                  selectedOption: selectedOption,
-                  onSelectOption: locked
-                      ? null
-                      : (val) {
-                    setState(() {
-                      selectedOption = val;
-                    });
-                  },
-                  controller: _controller,
-                  enabledTyping: !locked,
-                  s: s,
-                  locked: locked,
-                  isCorrect: isCorrect,
-                  reveal: revealAnswer,
-                ),
-
-                const SizedBox(height: 12),
-
-                _AttemptsInline(attempts: attempts, s: s),
-                const SizedBox(height: 10),
-
-                _FeedbackPill(
-                  isCorrect: isCorrect,
-                  reveal: revealAnswer,
-                  correctAnswer: correctAnswer,
-                  earnedPoints: earnedPoints,
-                  s: s,
-                ),
-                const SizedBox(height: 12),
-
-                // ✅ زر واحد فقط:
-                // قبل lock: Check / Try again
-                // بعد lock: Next أو Finish (حسب allLocked)
-                if (!locked) ...[
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: _gradientButton(
-                      enabled: _canCheck(q, locked, st),
-                      text: isChecking
-                          ? s.check
-                          : (attempts == 0 ? s.check : s.tryAgain),
-                      busy: isChecking,
-                      onTap: _canCheck(q, locked, st) ? () => _check(p, q) : null,
+        body: Stack(
+          children: [
+            const BackgroundBlobs(),
+            SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+                child: Column(
+                  children: [
+                    _TopBar(
+                      current: idx + 1,
+                      total: total,
+                      timeLeft: p.timeLeftText(),
+                      progress: progress,
                     ),
-                  ),
-                ] else ...[
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: _gradientButton(
-                      enabled: true,
-                      text: canFinish ? s.finish : s.next,
-                      onTap: () => _nextOrFinish(p, s),
+                    const SizedBox(height: 14),
+
+                    _QuestionCard(
+                      question: q,
+                      selectedOption: selectedOption,
+                      onSelectOption: locked
+                          ? null
+                          : (val) {
+                              setState(() {
+                                selectedOption = val;
+                              });
+                            },
+                      controller: _controller,
+                      enabledTyping: !locked,
+                      s: s,
+                      locked: locked,
+                      isCorrect: isCorrect,
+                      reveal: revealAnswer,
                     ),
-                  ),
-                ],
-              ],
+
+                    const SizedBox(height: 12),
+
+                    _AttemptsInline(attempts: attempts, s: s),
+                    const SizedBox(height: 10),
+
+                    _FeedbackPill(
+                      isCorrect: isCorrect,
+                      reveal: revealAnswer,
+                      correctAnswer: correctAnswer,
+                      earnedPoints: earnedPoints,
+                      s: s,
+                    ),
+                    const SizedBox(height: 12),
+
+                    if (!locked) ...[
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: _gradientButton(
+                          enabled: _canCheck(q, locked, st),
+                          text: isChecking
+                              ? s.check
+                              : (attempts == 0 ? s.check : s.tryAgain),
+                          busy: isChecking,
+                          onTap: _canCheck(q, locked, st)
+                              ? () => _check(p, q)
+                              : null,
+                        ),
+                      ),
+                    ] else ...[
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: _gradientButton(
+                          enabled: true,
+                          text: canFinish ? s.finish : s.next,
+                          onTap: () => _nextOrFinish(p, s),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
 
-  // -------------------------
-  // Premium UI helpers
-  // -------------------------
   Widget _iconPillButton({
     required String tooltip,
     required IconData icon,
@@ -216,14 +223,15 @@ class _ChallengePlayerScreenState extends State<ChallengePlayerScreen> {
         borderRadius: BorderRadius.circular(999),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(10),
+          width: 42,
+          height: 42,
           decoration: BoxDecoration(
-            color: FluentzColors.surface,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: FluentzColors.border),
+            color: Colors.white.withOpacity(0.95),
+            shape: BoxShape.circle,
+            border: Border.all(color: FluentzColors.navy.withOpacity(0.08)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.06),
+                color: Colors.black.withOpacity(0.05),
                 blurRadius: 14,
                 offset: const Offset(0, 8),
               ),
@@ -243,8 +251,11 @@ class _ChallengePlayerScreenState extends State<ChallengePlayerScreen> {
   }) {
     final grad = LinearGradient(
       colors: enabled
-          ? [FluentzColors.accent, FluentzColors.navy]
-          : [FluentzColors.surfaceAlt, FluentzColors.surfaceAlt],
+          ? [FluentzColors.navy, FluentzColors.lightBlue]
+          : [
+              FluentzColors.lightYellow.withOpacity(0.85),
+              FluentzColors.lightYellow.withOpacity(0.85),
+            ],
       begin: Alignment.centerLeft,
       end: Alignment.centerRight,
     );
@@ -256,43 +267,42 @@ class _ChallengePlayerScreenState extends State<ChallengePlayerScreen> {
         decoration: BoxDecoration(
           gradient: grad,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: FluentzColors.border),
+          border: Border.all(color: FluentzColors.navy.withOpacity(0.08)),
           boxShadow: enabled
               ? [
-            BoxShadow(
-              color: FluentzColors.accent.withOpacity(0.22),
-              blurRadius: 22,
-              offset: const Offset(0, 12),
-            )
-          ]
+                  BoxShadow(
+                    color: FluentzColors.navy.withOpacity(0.18),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  )
+                ]
               : [],
         ),
         child: Center(
           child: busy
               ? const SizedBox(
-            height: 18,
-            width: 18,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.2,
-              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-            ),
-          )
+                  height: 18,
+                  width: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  ),
+                )
               : Text(
-            text,
-            style: TextStyle(
-              fontWeight: FontWeight.w900,
-              color: enabled ? Colors.white : FluentzColors.textSecondary,
-              fontSize: 14,
-            ),
-          ),
+                  text,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    color: enabled
+                        ? Colors.white
+                        : FluentzColors.navy.withOpacity(0.45),
+                    fontSize: 14,
+                  ),
+                ),
         ),
       ),
     );
   }
 
-  // -------------------------
-  // Logic
-  // -------------------------
   bool _canCheck(Question q, bool locked, QuestionState? st) {
     if (isChecking) return false;
     if (locked) return false;
@@ -307,7 +317,6 @@ class _ChallengePlayerScreenState extends State<ChallengePlayerScreen> {
       if (selectedOption == null) return false;
     }
 
-    // ✅ امنعي إعادة نفس الإجابة في محاولة ثانية
     if ((st?.attempts ?? 0) >= 1 && (st?.lastAnswer ?? "").isNotEmpty) {
       if (answer == st!.lastAnswer) return false;
     }
@@ -326,7 +335,6 @@ class _ChallengePlayerScreenState extends State<ChallengePlayerScreen> {
       final st = await p.answerCurrent(answer);
       setState(() => isChecking = false);
 
-      // ✅ إذا كانت محاولة أولى وغلط ولسا السؤال مش locked
       if (st != null &&
           st.locked == false &&
           st.attempts == 1 &&
@@ -337,7 +345,6 @@ class _ChallengePlayerScreenState extends State<ChallengePlayerScreen> {
         });
       }
 
-      // ✅ إذا انقفل السؤال، سكّري الإدخال بصريًا
       if (st != null && st.locked) {
         FocusScope.of(context).unfocus();
       }
@@ -352,7 +359,6 @@ class _ChallengePlayerScreenState extends State<ChallengePlayerScreen> {
   }
 
   Future<void> _nextOrFinish(DailyChallengeProvider p, DCStrings s) async {
-    // ✅ إذا كل الأسئلة Locked => submit
     if (p.allLocked) {
       try {
         final result = await p.submit();
@@ -361,7 +367,7 @@ class _ChallengePlayerScreenState extends State<ChallengePlayerScreen> {
           context,
           MaterialPageRoute(
             builder: (_) => ChangeNotifierProvider.value(
-              value: p, // ✅ نفس Provider
+              value: p,
               child: ChallengeResultScreen(
                 key: UniqueKey(),
               ),
@@ -378,15 +384,11 @@ class _ChallengePlayerScreenState extends State<ChallengePlayerScreen> {
       return;
     }
 
-    // ✅ غير هيك: روح لأقرب سؤال مش Locked
     p.goToNextUnlocked();
     _resetInputOnly();
   }
 }
 
-// -------------------------
-// Attempts row (Premium)
-// -------------------------
 class _AttemptsInline extends StatelessWidget {
   final int attempts;
   final DCStrings s;
@@ -399,23 +401,23 @@ class _AttemptsInline extends StatelessWidget {
     final left = (2 - attempts).clamp(0, 2);
 
     Widget dot(bool filled) => Container(
-      width: 10,
-      height: 10,
-      margin: const EdgeInsets.only(right: 6),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: filled
-            ? FluentzColors.accent
-            : FluentzColors.textSecondary.withOpacity(0.25),
-      ),
-    );
+          width: 10,
+          height: 10,
+          margin: const EdgeInsets.only(right: 6),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: filled
+                ? FluentzColors.navy
+                : FluentzColors.navy.withOpacity(0.20),
+          ),
+        );
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: FluentzColors.surface,
+        color: Colors.white.withOpacity(0.94),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: FluentzColors.border),
+        border: Border.all(color: FluentzColors.navy.withOpacity(0.08)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -431,17 +433,21 @@ class _AttemptsInline extends StatelessWidget {
             height: 34,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              color: FluentzColors.purple.withOpacity(0.18),
+              color: FluentzColors.purple.withOpacity(0.15),
             ),
-            child: const Icon(Icons.repeat, size: 18, color: FluentzColors.navy),
+            child: const Icon(
+              Icons.repeat,
+              size: 18,
+              color: FluentzColors.navy,
+            ),
           ),
           const SizedBox(width: 10),
-          Text(
-            "${s.attempts}:",
-            style: const TextStyle(
+          const Text(
+            "Attempts:",
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w900,
-              color: FluentzColors.textPrimary,
+              color: FluentzColors.navy,
             ),
           ),
           const SizedBox(width: 10),
@@ -450,10 +456,10 @@ class _AttemptsInline extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             "$left/2",
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w900,
-              color: FluentzColors.textSecondary,
+              color: FluentzColors.navy.withOpacity(0.70),
             ),
           ),
         ],
@@ -462,9 +468,6 @@ class _AttemptsInline extends StatelessWidget {
   }
 }
 
-// -------------------------
-// Top bar (Premium)
-// -------------------------
 class _TopBar extends StatelessWidget {
   final int current;
   final int total;
@@ -482,9 +485,9 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: FluentzColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: FluentzColors.border),
+        color: Colors.white.withOpacity(0.95),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: FluentzColors.navy.withOpacity(0.08)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.06),
@@ -503,11 +506,11 @@ class _TopBar extends StatelessWidget {
                 _Pill(
                   text: "Q $current / $total",
                   icon: Icons.quiz_outlined,
-                  bg: FluentzColors.lightBlue.withOpacity(0.22),
+                  bg: FluentzColors.lightBlue.withOpacity(0.18),
                 ),
                 const SizedBox(width: 8),
                 _Pill(
-                  text: "⏳ $timeLeft",
+                  text: timeLeft,
                   icon: Icons.timer_outlined,
                   bg: FluentzColors.hotYellow.withOpacity(0.22),
                 ),
@@ -517,17 +520,20 @@ class _TopBar extends StatelessWidget {
                   height: 38,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
-                    gradient: LinearGradient(
+                    gradient: const LinearGradient(
                       colors: [
-                        FluentzColors.accent.withOpacity(0.95),
-                        FluentzColors.navy.withOpacity(0.95),
+                        FluentzColors.navy,
+                        FluentzColors.lightBlue,
                       ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                   ),
-                  child: const Icon(Icons.local_fire_department,
-                      color: Colors.white, size: 20),
+                  child: const Icon(
+                    Icons.local_fire_department_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                 ),
               ],
             ),
@@ -537,8 +543,9 @@ class _TopBar extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 9,
-                backgroundColor: FluentzColors.surfaceAlt,
-                valueColor: const AlwaysStoppedAnimation<Color>(FluentzColors.accent),
+                backgroundColor: FluentzColors.lightYellow.withOpacity(0.55),
+                valueColor:
+                    const AlwaysStoppedAnimation<Color>(FluentzColors.navy),
               ),
             ),
           ],
@@ -548,50 +555,40 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-// ✅ Highlight helper (بدل الأقواس)
 Widget highlightWrongWordText(String text, String wrongWord) {
-  // تنظيف الأقواس من النص والكلمة
   final cleanText = text.replaceAll("[", "").replaceAll("]", "");
   final cleanWrong = wrongWord.replaceAll("[", "").replaceAll("]", "");
 
   if (cleanWrong.isEmpty || !cleanText.contains(cleanWrong)) {
-    return Text(
-      cleanText,
-      style: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w900,
-        color: FluentzColors.textPrimary,
-      ),
-    );
+    return const SizedBox.shrink();
   }
 
-  final parts = cleanText.split(cleanWrong);
+  final startIndex = cleanText.indexOf(cleanWrong);
+  final endIndex = startIndex + cleanWrong.length;
 
   return RichText(
     text: TextSpan(
       style: const TextStyle(
         fontSize: 16,
-        color: FluentzColors.textPrimary,
+        color: FluentzColors.navy,
         fontWeight: FontWeight.w900,
+        height: 1.4,
       ),
       children: [
-        TextSpan(text: parts[0]),
+        TextSpan(text: cleanText.substring(0, startIndex)),
         TextSpan(
           text: cleanWrong,
           style: const TextStyle(
-            color: FluentzColors.error,
+            color: Colors.red,
             fontWeight: FontWeight.w900,
           ),
         ),
-        TextSpan(text: parts.sublist(1).join(cleanWrong)),
+        TextSpan(text: cleanText.substring(endIndex)),
       ],
     ),
   );
 }
 
-// -------------------------
-// Question card (Premium)
-// -------------------------
 class _QuestionCard extends StatelessWidget {
   final Question question;
   final String? selectedOption;
@@ -599,7 +596,6 @@ class _QuestionCard extends StatelessWidget {
   final TextEditingController controller;
   final bool enabledTyping;
   final DCStrings s;
-
   final bool locked;
   final bool? isCorrect;
   final bool reveal;
@@ -627,16 +623,16 @@ class _QuestionCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            FluentzColors.surface,
-            FluentzColors.surfaceAlt.withOpacity(0.7),
+            Colors.white.withOpacity(0.96),
+            FluentzColors.lightYellow.withOpacity(0.55),
           ],
         ),
-        border: Border.all(color: FluentzColors.border),
+        border: Border.all(color: FluentzColors.navy.withOpacity(0.08)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.07),
-            blurRadius: 26,
-            offset: const Offset(0, 14),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
@@ -645,20 +641,19 @@ class _QuestionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // tiny status hint
             _statusMiniBar(),
             const SizedBox(height: 12),
-
             wrongWord.isNotEmpty
                 ? highlightWrongWordText(question.prompt, wrongWord)
                 : Text(
-              question.prompt,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                color: FluentzColors.textPrimary,
-              ),
-            ),
+                    question.prompt,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      color: FluentzColors.navy,
+                      height: 1.4,
+                    ),
+                  ),
             const SizedBox(height: 14),
             _buildBody(context),
           ],
@@ -668,19 +663,19 @@ class _QuestionCard extends StatelessWidget {
   }
 
   Widget _statusMiniBar() {
-    Color c = FluentzColors.textSecondary.withOpacity(0.4);
+    Color c = FluentzColors.navy.withOpacity(0.35);
     String t = "";
 
     if (locked) {
       if (isCorrect == true) {
-        c = FluentzColors.success;
+        c = Colors.green;
         t = "Correct";
       } else {
-        c = FluentzColors.error;
+        c = Colors.red;
         t = reveal ? "Revealed" : "Locked";
       }
     } else {
-      c = FluentzColors.accent;
+      c = FluentzColors.lightBlue;
       t = "In progress";
     }
 
@@ -694,10 +689,10 @@ class _QuestionCard extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           t,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w900,
-            color: FluentzColors.textSecondary,
+            color: FluentzColors.navy.withOpacity(0.70),
           ),
         ),
       ],
@@ -729,23 +724,23 @@ class _QuestionCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
                     color: selected
-                        ? FluentzColors.accent
-                        : FluentzColors.border,
+                        ? FluentzColors.navy
+                        : FluentzColors.navy.withOpacity(0.08),
                     width: selected ? 2 : 1,
                   ),
                   color: selected
-                      ? FluentzColors.accent.withOpacity(0.08)
+                      ? FluentzColors.lightBlue.withOpacity(0.10)
                       : (disabled
-                      ? FluentzColors.surfaceAlt.withOpacity(0.65)
-                      : FluentzColors.surface),
+                          ? FluentzColors.lightYellow.withOpacity(0.35)
+                          : Colors.white),
                   boxShadow: selected
                       ? [
-                    BoxShadow(
-                      color: FluentzColors.accent.withOpacity(0.16),
-                      blurRadius: 16,
-                      offset: const Offset(0, 10),
-                    ),
-                  ]
+                          BoxShadow(
+                            color: FluentzColors.navy.withOpacity(0.10),
+                            blurRadius: 14,
+                            offset: const Offset(0, 8),
+                          ),
+                        ]
                       : [],
                 ),
                 child: Row(
@@ -756,15 +751,20 @@ class _QuestionCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: selected
-                            ? FluentzColors.accent
-                            : FluentzColors.surfaceAlt,
-                        border: Border.all(color: FluentzColors.border),
+                            ? FluentzColors.navy
+                            : FluentzColors.lightYellow.withOpacity(0.70),
+                        border: Border.all(
+                          color: FluentzColors.navy.withOpacity(0.10),
+                        ),
                       ),
                       child: Icon(
-                        selected ? Icons.check : Icons.circle,
+                        selected
+                            ? Icons.check_rounded
+                            : Icons.circle_outlined,
                         size: 14,
-                        color:
-                        selected ? Colors.white : FluentzColors.textSecondary,
+                        color: selected
+                            ? Colors.white
+                            : FluentzColors.navy.withOpacity(0.45),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -775,8 +775,8 @@ class _QuestionCard extends StatelessWidget {
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                           color: disabled
-                              ? FluentzColors.textSecondary
-                              : FluentzColors.textPrimary,
+                              ? FluentzColors.navy.withOpacity(0.55)
+                              : FluentzColors.navy,
                         ),
                       ),
                     ),
@@ -793,10 +793,10 @@ class _QuestionCard extends StatelessWidget {
           children: [
             Text(
               s.typeOneWord,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w900,
-                color: FluentzColors.textSecondary,
+                color: FluentzColors.navy.withOpacity(0.65),
               ),
             ),
             const SizedBox(height: 10),
@@ -805,33 +805,37 @@ class _QuestionCard extends StatelessWidget {
               enabled: enabledTyping,
               decoration: InputDecoration(
                 hintText: s.yourAnswer,
-                hintStyle: const TextStyle(
+                hintStyle: TextStyle(
                   fontWeight: FontWeight.w700,
-                  color: FluentzColors.textSecondary,
+                  color: FluentzColors.navy.withOpacity(0.45),
                 ),
                 filled: true,
                 fillColor: enabledTyping
-                    ? FluentzColors.surface
-                    : FluentzColors.surfaceAlt.withOpacity(0.7),
+                    ? Colors.white
+                    : FluentzColors.lightYellow.withOpacity(0.45),
                 contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: FluentzColors.border),
+                  borderSide: BorderSide(
+                    color: FluentzColors.navy.withOpacity(0.08),
+                  ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: FluentzColors.border),
+                  borderSide: BorderSide(
+                    color: FluentzColors.navy.withOpacity(0.08),
+                  ),
                 ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                focusedBorder: const OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(18)),
                   borderSide:
-                  const BorderSide(color: FluentzColors.accent, width: 2),
+                      BorderSide(color: FluentzColors.lightBlue, width: 2),
                 ),
               ),
               style: const TextStyle(
                 fontWeight: FontWeight.w900,
-                color: FluentzColors.textPrimary,
+                color: FluentzColors.navy,
               ),
             ),
           ],
@@ -843,9 +847,6 @@ class _QuestionCard extends StatelessWidget {
   }
 }
 
-// -------------------------
-// Feedback (Premium)
-// -------------------------
 class _FeedbackPill extends StatelessWidget {
   final bool? isCorrect;
   final bool reveal;
@@ -867,16 +868,16 @@ class _FeedbackPill extends StatelessWidget {
 
     final ok = isCorrect == true;
     final bg = ok
-        ? FluentzColors.success.withOpacity(0.12)
-        : FluentzColors.error.withOpacity(0.12);
-    final br = ok ? FluentzColors.success : FluentzColors.error;
+        ? Colors.green.withOpacity(0.10)
+        : Colors.red.withOpacity(0.10);
+    final br = ok ? Colors.green : Colors.red;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
-        color: FluentzColors.surface,
-        border: Border.all(color: FluentzColors.border),
+        color: Colors.white.withOpacity(0.94),
+        border: Border.all(color: FluentzColors.navy.withOpacity(0.08)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -897,7 +898,10 @@ class _FeedbackPill extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(ok ? Icons.check_circle : Icons.cancel, color: br),
+                Icon(
+                  ok ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                  color: br,
+                ),
                 const SizedBox(width: 8),
                 Text(
                   ok ? s.correctTxt : s.incorrectTxt,
@@ -909,17 +913,19 @@ class _FeedbackPill extends StatelessWidget {
                 const Spacer(),
                 Container(
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(999),
-                    color: FluentzColors.surface,
-                    border: Border.all(color: FluentzColors.border),
+                    color: Colors.white.withOpacity(0.92),
+                    border: Border.all(
+                      color: FluentzColors.navy.withOpacity(0.08),
+                    ),
                   ),
                   child: Text(
                     "+$earnedPoints",
                     style: const TextStyle(
                       fontWeight: FontWeight.w900,
-                      color: FluentzColors.textPrimary,
+                      color: FluentzColors.navy,
                     ),
                   ),
                 ),
@@ -931,7 +937,7 @@ class _FeedbackPill extends StatelessWidget {
                 "${s.correctAnswerLabel} $correctAnswer",
                 style: const TextStyle(
                   fontWeight: FontWeight.w900,
-                  color: FluentzColors.textPrimary,
+                  color: FluentzColors.navy,
                 ),
               ),
             ],
@@ -942,9 +948,6 @@ class _FeedbackPill extends StatelessWidget {
   }
 }
 
-// -------------------------
-// Pill (Premium)
-// -------------------------
 class _Pill extends StatelessWidget {
   final String text;
   final IconData icon;
@@ -958,8 +961,8 @@ class _Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        color: bg ?? FluentzColors.surfaceAlt,
-        border: Border.all(color: FluentzColors.border),
+        color: bg ?? FluentzColors.lightYellow.withOpacity(0.45),
+        border: Border.all(color: FluentzColors.navy.withOpacity(0.08)),
       ),
       child: Row(
         children: [
@@ -970,7 +973,7 @@ class _Pill extends StatelessWidget {
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w900,
-              color: FluentzColors.textPrimary,
+              color: FluentzColors.navy,
             ),
           ),
         ],

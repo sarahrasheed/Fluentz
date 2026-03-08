@@ -9,36 +9,39 @@ class BackgroundBlobs extends StatelessWidget {
     return Stack(
       children: [
         Positioned(
-          top: -80,
+          top: -120,
+          left: -90,
+          child: _blob(FluentzColors.hotYellow.withOpacity(0.35), 240),
+        ),
+        Positioned(
+          bottom: -140,
           right: -90,
-          child: _Blob(size: 220, color: FluentzColors.purple.withOpacity(0.20)),
+          child: _blob(FluentzColors.lightBlue.withOpacity(0.25), 280),
         ),
         Positioned(
           top: 140,
-          left: -110,
-          child: _Blob(size: 240, color: FluentzColors.lightBlue.withOpacity(0.18)),
-        ),
-        Positioned(
-          bottom: -110,
-          right: -120,
-          child: _Blob(size: 280, color: FluentzColors.pink.withOpacity(0.14)),
+          right: -110,
+          child: _blob(FluentzColors.pink.withOpacity(0.18), 220),
         ),
       ],
     );
   }
-}
 
-class _Blob extends StatelessWidget {
-  final double size;
-  final Color color;
-  const _Blob({required this.size, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _blob(Color color, double size) {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color,
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.25),
+            blurRadius: 90,
+            spreadRadius: 10,
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,12 +1,10 @@
-// challenge_result_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/daily_challenge_provider.dart';
 import '../l10n/dc_strings.dart';
-
-// ✅ عدّل المسار حسب مكان ملف الألوان عندك
 import '../theme/fluentz_colors.dart';
+import '../widgets/background_blobs.dart';
 
 class ChallengeResultScreen extends StatelessWidget {
   const ChallengeResultScreen({super.key});
@@ -14,32 +12,13 @@ class ChallengeResultScreen extends StatelessWidget {
   int _toInt(dynamic v) => v is int ? v : int.tryParse(v.toString()) ?? 0;
 
   Future<void> _backHomeAndRefresh(BuildContext context) async {
-    // ✅ اعملي refresh أولاً (آمن أكثر مع Provider)
     try {
       await context.read<DailyChallengeProvider>().loadChallenge();
-    } catch (_) {
-      // ignore
-    }
+    } catch (_) {}
 
-    // ارجعي للهوم
     if (context.mounted) {
       Navigator.popUntil(context, (route) => route.isFirst);
     }
-  }
-
-  BoxDecoration _premiumCard() {
-    return BoxDecoration(
-      color: FluentzColors.surface,
-      borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: FluentzColors.border),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.07),
-          blurRadius: 24,
-          offset: const Offset(0, 12),
-        ),
-      ],
-    );
   }
 
   @override
@@ -62,147 +41,152 @@ class ChallengeResultScreen extends StatelessWidget {
     String title;
     String subtitle;
     IconData icon;
-
-    // ✅ status based colors
-    Color heroAccent;
+    Color heroTint;
 
     if (total == 0) {
       title = s.resultNoQuestionsTitle;
       subtitle = s.resultNoQuestionsSubtitle;
-      icon = Icons.chat_bubble_outline;
-      heroAccent = FluentzColors.lightBlue;
+      icon = Icons.chat_bubble_outline_rounded;
+      heroTint = FluentzColors.lightBlue;
     } else if (percent >= 85) {
       title = s.resultExcellentTitle;
       subtitle = s.resultExcellentSubtitle;
-      icon = Icons.emoji_events;
-      heroAccent = FluentzColors.accent;
+      icon = Icons.emoji_events_rounded;
+      heroTint = FluentzColors.hotYellow;
     } else if (percent >= 60) {
       title = s.resultGoodJobTitle;
       subtitle = s.resultGoodJobSubtitle;
-      icon = Icons.thumb_up;
-      heroAccent = FluentzColors.success;
+      icon = Icons.thumb_up_alt_rounded;
+      heroTint = FluentzColors.lightBlue;
     } else {
       title = s.resultKeepGoingTitle;
       subtitle = s.resultKeepGoingSubtitle;
-      icon = Icons.local_fire_department;
-      heroAccent = FluentzColors.warning;
+      icon = Icons.local_fire_department_rounded;
+      heroTint = FluentzColors.pink;
     }
 
     return Directionality(
       textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        backgroundColor: FluentzColors.bgMain,
+        backgroundColor: FluentzColors.lightYellow,
+        extendBodyBehindAppBar: true,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          centerTitle: true,
           title: Text(
             s.resultsTitle,
             style: const TextStyle(
               fontWeight: FontWeight.w900,
-              color: FluentzColors.textPrimary,
+              color: FluentzColors.navy,
             ),
           ),
-          centerTitle: true,
         ),
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-            children: [
-              _HeaderCard(
-                title: title,
-                subtitle: subtitle,
-                icon: icon,
-                streak: streak,
-                totalPoints: totalPoints,
-                s: s,
-                accent: heroAccent,
-              ),
-              const SizedBox(height: 14),
-
-              _ScoreCard(
-                correct: correct,
-                total: total,
-                percent: percent,
-                s: s,
-                accent: heroAccent,
-              ),
-              const SizedBox(height: 14),
-
-              Row(
+        body: Stack(
+          children: [
+            const BackgroundBlobs(),
+            SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
                 children: [
-                  Expanded(
-                    child: _StatTile(
-                      label: s.pointsGained,
-                      value: total == 0 ? "-" : "+$pointsGained",
-                      icon: Icons.stars,
-                      tint: FluentzColors.purple,
+                  _HeaderCard(
+                    title: title,
+                    subtitle: subtitle,
+                    icon: icon,
+                    streak: streak,
+                    totalPoints: totalPoints,
+                    s: s,
+                    tint: heroTint,
+                  ),
+                  const SizedBox(height: 14),
+
+                  _ScoreCard(
+                    correct: correct,
+                    total: total,
+                    percent: percent,
+                    s: s,
+                    tint: heroTint,
+                  ),
+                  const SizedBox(height: 14),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _StatTile(
+                          label: s.pointsGained,
+                          value: total == 0 ? "-" : "+$pointsGained",
+                          icon: Icons.stars_rounded,
+                          tint: FluentzColors.purple,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _StatTile(
+                          label: s.streakLabel,
+                          value: "🔥 $streak",
+                          icon: Icons.local_fire_department_rounded,
+                          tint: FluentzColors.hotYellow,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+
+                  _StatTile(
+                    label: s.totalPointsLabel,
+                    value: "$totalPoints",
+                    icon: Icons.workspace_premium_rounded,
+                    tint: heroTint,
+                    fullWidth: true,
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: _PrimaryButton(
+                      text: s.backToHome,
+                      icon: Icons.home_rounded,
+                      onTap: () => _backHomeAndRefresh(context),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _StatTile(
-                      label: s.streakLabel,
-                      value: "🔥 $streak",
-                      icon: Icons.local_fire_department,
-                      tint: FluentzColors.hotYellow,
+                  const SizedBox(height: 10),
+
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: FluentzColors.navy,
+                        side: BorderSide(
+                          color: FluentzColors.navy.withOpacity(0.10),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        backgroundColor: Colors.white.withOpacity(0.92),
+                        elevation: 0,
+                      ),
+                      onPressed: () => _backHomeAndRefresh(context),
+                      child: Text(
+                        s.done,
+                        style: const TextStyle(fontWeight: FontWeight.w900),
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-
-              _StatTile(
-                label: s.totalPointsLabel,
-                value: "$totalPoints",
-                icon: Icons.emoji_events_outlined,
-                fullWidth: true,
-                tint: FluentzColors.accent,
-              ),
-
-              const SizedBox(height: 18),
-
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: _GradientButton(
-                  enabled: true,
-                  text: s.backToHome,
-                  icon: Icons.home,
-                  onTap: () => _backHomeAndRefresh(context),
-                ),
-              ),
-              const SizedBox(height: 10),
-
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: FluentzColors.navy,
-                    side: const BorderSide(color: FluentzColors.border),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    backgroundColor: FluentzColors.surface,
-                  ),
-                  onPressed: () => _backHomeAndRefresh(context),
-                  child: Text(
-                    s.done,
-                    style: const TextStyle(fontWeight: FontWeight.w900),
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-// -------------------------
-// Header card (Premium)
-// -------------------------
 class _HeaderCard extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -210,7 +194,7 @@ class _HeaderCard extends StatelessWidget {
   final int streak;
   final int totalPoints;
   final DCStrings s;
-  final Color accent;
+  final Color tint;
 
   const _HeaderCard({
     required this.title,
@@ -219,7 +203,7 @@ class _HeaderCard extends StatelessWidget {
     required this.streak,
     required this.totalPoints,
     required this.s,
-    required this.accent,
+    required this.tint,
   });
 
   @override
@@ -231,35 +215,46 @@ class _HeaderCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            FluentzColors.surface,
-            accent.withOpacity(0.08),
+            Colors.white.withOpacity(0.96),
+            tint.withOpacity(0.10),
           ],
         ),
-        border: Border.all(color: FluentzColors.border),
+        border: Border.all(color: FluentzColors.navy.withOpacity(0.08)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.08),
-            blurRadius: 26,
-            offset: const Offset(0, 14),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 56,
-              height: 56,
+              width: 58,
+              height: 58,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
                 gradient: LinearGradient(
-                  colors: [accent.withOpacity(0.95), FluentzColors.navy],
+                  colors: [
+                    tint.withOpacity(0.95),
+                    FluentzColors.navy,
+                  ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: tint.withOpacity(0.25),
+                    blurRadius: 16,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
               ),
-              child: Icon(icon, color: Colors.white, size: 26),
+              child: Icon(icon, color: Colors.white, size: 28),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -269,29 +264,36 @@ class _HeaderCard extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 17,
                       fontWeight: FontWeight.w900,
-                      color: FluentzColors.textPrimary,
+                      color: FluentzColors.navy,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 5),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: FluentzColors.textSecondary,
+                      color: FluentzColors.navy.withOpacity(0.68),
+                      height: 1.35,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _pill("🔥 ${s.streakLabel}: $streak",
-                          bg: FluentzColors.hotYellow.withOpacity(0.22)),
-                      _pill("🏆 ${s.totalPointsLabel}: $totalPoints",
-                          bg: FluentzColors.purple.withOpacity(0.22)),
+                      _miniPill(
+                        text: "${s.streakLabel}: $streak",
+                        icon: Icons.local_fire_department_rounded,
+                        bg: FluentzColors.hotYellow.withOpacity(0.22),
+                      ),
+                      _miniPill(
+                        text: "${s.totalPointsLabel}: $totalPoints",
+                        icon: Icons.workspace_premium_rounded,
+                        bg: FluentzColors.purple.withOpacity(0.18),
+                      ),
                     ],
                   ),
                 ],
@@ -303,42 +305,50 @@ class _HeaderCard extends StatelessWidget {
     );
   }
 
-  static Widget _pill(String text, {required Color bg}) {
+  static Widget _miniPill({
+    required String text,
+    required IconData icon,
+    required Color bg,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
         color: bg,
-        border: Border.all(color: FluentzColors.border),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: FluentzColors.navy.withOpacity(0.08)),
       ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w900,
-          color: FluentzColors.textPrimary,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: FluentzColors.navy),
+          const SizedBox(width: 6),
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+              color: FluentzColors.navy,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-// -------------------------
-// Score card (Premium)
-// -------------------------
 class _ScoreCard extends StatelessWidget {
   final int correct;
   final int total;
   final int percent;
   final DCStrings s;
-  final Color accent;
+  final Color tint;
 
   const _ScoreCard({
     required this.correct,
     required this.total,
     required this.percent,
     required this.s,
-    required this.accent,
+    required this.tint,
   });
 
   @override
@@ -347,13 +357,13 @@ class _ScoreCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: FluentzColors.surface,
+        color: Colors.white.withOpacity(0.94),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: FluentzColors.border),
+        border: Border.all(color: FluentzColors.navy.withOpacity(0.08)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.07),
-            blurRadius: 24,
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 22,
             offset: const Offset(0, 12),
           ),
         ],
@@ -363,31 +373,40 @@ class _ScoreCard extends StatelessWidget {
         child: Row(
           children: [
             SizedBox(
-              width: 96,
-              height: 96,
+              width: 98,
+              height: 98,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  CircularProgressIndicator(
-                    value: value,
-                    strokeWidth: 10,
-                    backgroundColor: FluentzColors.surfaceAlt,
-                    valueColor: AlwaysStoppedAnimation<Color>(accent),
+                  SizedBox(
+                    width: 98,
+                    height: 98,
+                    child: CircularProgressIndicator(
+                      value: value,
+                      strokeWidth: 10,
+                      backgroundColor:
+                          FluentzColors.lightYellow.withOpacity(0.65),
+                      valueColor: AlwaysStoppedAnimation<Color>(tint),
+                    ),
                   ),
                   Container(
-                    padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.95),
                       borderRadius: BorderRadius.circular(999),
-                      color: FluentzColors.surface,
-                      border: Border.all(color: FluentzColors.border),
+                      border: Border.all(
+                        color: FluentzColors.navy.withOpacity(0.08),
+                      ),
                     ),
                     child: Text(
                       "$percent%",
                       style: const TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 14,
-                        color: FluentzColors.textPrimary,
+                        color: FluentzColors.navy,
                       ),
                     ),
                   ),
@@ -401,28 +420,31 @@ class _ScoreCard extends StatelessWidget {
                 children: [
                   Text(
                     s.yourScoreLabel,
-                    style: const TextStyle(
-                      fontSize: 13,
+                    style: TextStyle(
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w900,
-                      color: FluentzColors.textSecondary,
+                      color: FluentzColors.navy.withOpacity(0.60),
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     total == 0 ? "-" : "$correct / $total ${s.correctSuffix}",
                     style: const TextStyle(
-                      fontSize: 18,
+                      fontSize: 19,
                       fontWeight: FontWeight.w900,
-                      color: FluentzColors.textPrimary,
+                      color: FluentzColors.navy,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    total == 0 ? s.resultNoQuestionsBody : s.resultHasQuestionsBody,
-                    style: const TextStyle(
+                    total == 0
+                        ? s.resultNoQuestionsBody
+                        : s.resultHasQuestionsBody,
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: FluentzColors.textSecondary,
+                      color: FluentzColors.navy.withOpacity(0.68),
+                      height: 1.35,
                     ),
                   ),
                 ],
@@ -435,9 +457,6 @@ class _ScoreCard extends StatelessWidget {
   }
 }
 
-// -------------------------
-// Stat tile (Premium)
-// -------------------------
 class _StatTile extends StatelessWidget {
   final String label;
   final String value;
@@ -457,28 +476,28 @@ class _StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: FluentzColors.surface,
+        color: Colors.white.withOpacity(0.94),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: FluentzColors.border),
+        border: Border.all(color: FluentzColors.navy.withOpacity(0.08)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.06),
-            blurRadius: 22,
-            offset: const Offset(0, 12),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: 42,
+              height: 42,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(15),
                 color: tint.withOpacity(0.18),
-                border: Border.all(color: FluentzColors.border),
+                border: Border.all(color: FluentzColors.navy.withOpacity(0.06)),
               ),
               child: Icon(icon, color: FluentzColors.navy, size: 20),
             ),
@@ -489,10 +508,10 @@ class _StatTile extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w900,
-                      color: FluentzColors.textSecondary,
+                      color: FluentzColors.navy.withOpacity(0.58),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -501,7 +520,7 @@ class _StatTile extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w900,
-                      color: FluentzColors.textPrimary,
+                      color: FluentzColors.navy,
                     ),
                   ),
                 ],
@@ -514,17 +533,12 @@ class _StatTile extends StatelessWidget {
   }
 }
 
-// -------------------------
-// Gradient button (Premium)
-// -------------------------
-class _GradientButton extends StatelessWidget {
-  final bool enabled;
+class _PrimaryButton extends StatelessWidget {
   final String text;
   final IconData icon;
   final VoidCallback onTap;
 
-  const _GradientButton({
-    required this.enabled,
+  const _PrimaryButton({
     required this.text,
     required this.icon,
     required this.onTap,
@@ -532,27 +546,26 @@ class _GradientButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final grad = LinearGradient(
-      colors: enabled
-          ? [FluentzColors.accent, FluentzColors.navy]
-          : [FluentzColors.surfaceAlt, FluentzColors.surfaceAlt],
-      begin: Alignment.centerLeft,
-      end: Alignment.centerRight,
-    );
-
     return InkWell(
-      onTap: enabled ? onTap : null,
+      onTap: onTap,
       borderRadius: BorderRadius.circular(18),
       child: Ink(
         decoration: BoxDecoration(
-          gradient: grad,
+          gradient: const LinearGradient(
+            colors: [
+              FluentzColors.navy,
+              FluentzColors.lightBlue,
+            ],
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+          ),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: FluentzColors.border),
+          border: Border.all(color: FluentzColors.navy.withOpacity(0.05)),
           boxShadow: [
             BoxShadow(
-              color: FluentzColors.accent.withOpacity(0.22),
-              blurRadius: 22,
-              offset: const Offset(0, 12),
+              color: FluentzColors.navy.withOpacity(0.18),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
             ),
           ],
         ),

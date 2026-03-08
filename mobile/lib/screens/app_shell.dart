@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
+
 import '../theme/fluentz_colors.dart';
 
 import 'home_screen.dart';
-import 'chat.dart'; // ✅ contains ChatScreen
+import 'chat.dart';
 import 'scenarios_screen.dart';
-import 'challenges_screen.dart';
-import 'games_screen.dart';
+import 'daily_challenge_screen.dart';
+import 'games_home_screen.dart'; // ✅ use this instead of games_screen.dart
+
+import '../providers/daily_challenge_provider.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.userId});
@@ -21,29 +26,92 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(userId: widget.userId), // Home tab
-      ChatScreen(currentUserId: widget.userId.toString()), // ✅ Chats tab
+      HomeScreen(userId: widget.userId),
+
+      ChatScreen(currentUserId: widget.userId.toString()),
+
       const ScenariosScreen(),
-      const ChallengesScreen(),
-      const GamesScreen(),
+
+      ChangeNotifierProvider(
+        create: (_) => DailyChallengeProvider(userId: widget.userId.toString())
+          ..loadChallenge(),
+        child: const DailyChallengeScreen(),
+      ),
+
+      GamesHomeScreen(userId: widget.userId.toString()), // ✅ updated here
     ];
 
     return Scaffold(
-      body: IndexedStack(index: _index, children: pages), // keeps state ✅
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
-        selectedItemColor: FluentzColors.navy,
-        unselectedItemColor: FluentzColors.navy.withOpacity(0.45),
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: "Home"),
-          BottomNavigationBarItem(icon: Icon(Icons.forum_outlined), label: "Chats"),
-          BottomNavigationBarItem(icon: Icon(Icons.chat_bubble_outline), label: "Scenarios"),
-          BottomNavigationBarItem(icon: Icon(Icons.calendar_month_outlined), label: "Challenges"),
-          BottomNavigationBarItem(icon: Icon(Icons.sports_esports_outlined), label: "Games"),
-        ],
+      backgroundColor: FluentzColors.lightYellow,
+      extendBody: true,
+      body: IndexedStack(index: _index, children: pages),
+
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: BottomNavigationBar(
+          type: BottomNavigationBarType.fixed,
+          currentIndex: _index,
+          onTap: (i) => setState(() => _index = i),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          selectedItemColor: FluentzColors.navy,
+          unselectedItemColor: FluentzColors.navy.withOpacity(0.42),
+          selectedLabelStyle: const TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: 12,
+          ),
+          unselectedLabelStyle: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 12,
+          ),
+          items: [
+            _item(
+              label: "Home",
+              active: PhosphorIconsBold.house,
+              inactive: PhosphorIconsRegular.house,
+              idx: 0,
+            ),
+            _item(
+              label: "Chats",
+              active: PhosphorIconsBold.chatsCircle,
+              inactive: PhosphorIconsRegular.chatsCircle,
+              idx: 1,
+            ),
+            _item(
+              label: "Scenarios",
+              active: PhosphorIconsBold.usersThree,
+              inactive: PhosphorIconsRegular.usersThree,
+              idx: 2,
+            ),
+            _item(
+              label: "Challenges",
+              active: PhosphorIconsBold.calendarCheck,
+              inactive: PhosphorIconsRegular.calendarCheck,
+              idx: 3,
+            ),
+            _item(
+              label: "Games",
+              active: PhosphorIconsBold.gameController,
+              inactive: PhosphorIconsRegular.gameController,
+              idx: 4,
+            ),
+          ],
+        ),
       ),
+    );
+  }
+
+  BottomNavigationBarItem _item({
+    required String label,
+    required IconData active,
+    required IconData inactive,
+    required int idx,
+  }) {
+    final selected = _index == idx;
+    return BottomNavigationBarItem(
+      label: label,
+      icon: Icon(selected ? active : inactive, size: 24),
+      activeIcon: Icon(active, size: 24),
     );
   }
 }

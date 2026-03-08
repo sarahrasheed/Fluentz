@@ -1,0 +1,1001 @@
+id,language,skill,cefr_level,question,option_a,option_b,option_c,option_d,correct_index,source,validated
+ENG_A1_G_0001,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0002,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0003,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0004,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0005,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0006,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0007,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0008,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0009,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0010,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0011,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0012,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0013,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0014,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0015,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0016,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0017,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0018,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0019,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0020,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0021,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0022,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0023,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0024,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0025,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0026,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0027,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0028,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0029,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0030,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0031,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0032,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0033,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0034,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0035,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0036,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0037,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0038,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0039,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0040,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0041,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0042,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0043,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0044,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0045,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0046,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0047,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0048,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0049,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0050,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0051,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0052,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0053,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0054,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0055,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0056,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0057,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0058,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0059,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0060,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0061,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0062,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0063,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0064,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0065,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0066,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0067,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0068,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0069,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0070,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0071,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0072,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0073,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0074,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0075,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0076,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0077,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0078,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0079,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0080,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0081,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0082,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0083,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0084,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0085,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0086,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0087,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0088,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0089,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0090,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0091,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0092,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0093,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0094,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0095,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0096,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0097,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0098,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0099,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0100,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0101,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0102,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0103,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0104,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0105,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0106,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0107,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0108,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0109,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0110,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0111,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0112,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0113,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0114,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0115,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0116,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0117,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_G_0118,English,Grammar,A1,She ___ a student.,am,is,are,be,1,CEFR-based generation,True
+ENG_A1_G_0119,English,Grammar,A1,They ___ from Jordan.,is,am,are,be,2,CEFR-based generation,True
+ENG_A1_G_0120,English,Grammar,A1,I ___ coffee every morning.,drink,drinks,drinking,drank,0,CEFR-based generation,True
+ENG_A1_V_0121,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0122,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0123,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0124,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0125,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0126,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0127,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0128,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0129,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0130,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0131,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0132,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0133,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0134,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0135,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0136,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0137,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0138,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0139,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0140,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0141,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0142,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0143,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0144,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0145,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0146,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0147,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0148,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0149,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0150,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0151,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0152,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0153,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0154,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0155,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0156,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0157,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0158,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0159,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0160,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0161,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0162,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0163,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0164,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0165,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0166,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0167,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0168,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0169,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0170,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0171,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0172,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0173,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0174,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0175,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0176,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0177,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0178,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0179,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0180,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0181,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0182,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0183,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0184,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0185,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0186,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0187,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0188,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0189,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0190,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0191,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0192,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0193,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0194,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0195,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0196,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0197,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0198,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A1_V_0199,English,Vocabulary,A1,What does 'job' mean?,work,house,food,city,0,CEFR-based generation,True
+ENG_A1_V_0200,English,Vocabulary,A1,What is the opposite of 'big'?,small,tall,wide,fast,0,CEFR-based generation,True
+ENG_A2_G_0201,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0202,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0203,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0204,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0205,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0206,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0207,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0208,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0209,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0210,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0211,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0212,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0213,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0214,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0215,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0216,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0217,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0218,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0219,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0220,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0221,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0222,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0223,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0224,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0225,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0226,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0227,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0228,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0229,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0230,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0231,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0232,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0233,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0234,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0235,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0236,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0237,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0238,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0239,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0240,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0241,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0242,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0243,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0244,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0245,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0246,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0247,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0248,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0249,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0250,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0251,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0252,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0253,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0254,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0255,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0256,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0257,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0258,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0259,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0260,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0261,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0262,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0263,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0264,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0265,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0266,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0267,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0268,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0269,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0270,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0271,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0272,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0273,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0274,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0275,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0276,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0277,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0278,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0279,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0280,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0281,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0282,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0283,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0284,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0285,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0286,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0287,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0288,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0289,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0290,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0291,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0292,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0293,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0294,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0295,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0296,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0297,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0298,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0299,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0300,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0301,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0302,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0303,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0304,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0305,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0306,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0307,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0308,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0309,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0310,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0311,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0312,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0313,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0314,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0315,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0316,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0317,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0318,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0319,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0320,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0321,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0322,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0323,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0324,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0325,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0326,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0327,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0328,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0329,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0330,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0331,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0332,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0333,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0334,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0335,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0336,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0337,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0338,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0339,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0340,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0341,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0342,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0343,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0344,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0345,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0346,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0347,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_G_0348,English,Grammar,A2,He ___ the movie yesterday.,watch,watches,watched,watching,2,CEFR-based generation,True
+ENG_A2_G_0349,English,Grammar,A2,There isn't ___ milk left.,many,much,few,a few,1,CEFR-based generation,True
+ENG_A2_G_0350,English,Grammar,A2,She is ___ than her sister.,tall,taller,tallest,more tall,1,CEFR-based generation,True
+ENG_A2_V_0351,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0352,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0353,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0354,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0355,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0356,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0357,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0358,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0359,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0360,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0361,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0362,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0363,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0364,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0365,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0366,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0367,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0368,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0369,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0370,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0371,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0372,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0373,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0374,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0375,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0376,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0377,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0378,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0379,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0380,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0381,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0382,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0383,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0384,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0385,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0386,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0387,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0388,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0389,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0390,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0391,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0392,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0393,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0394,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0395,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0396,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0397,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0398,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0399,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0400,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0401,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0402,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0403,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0404,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0405,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0406,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0407,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0408,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0409,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0410,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0411,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0412,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0413,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0414,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0415,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0416,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0417,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0418,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0419,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0420,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0421,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0422,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0423,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0424,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0425,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0426,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0427,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0428,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0429,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0430,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0431,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0432,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0433,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0434,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0435,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0436,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0437,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0438,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0439,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0440,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0441,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0442,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0443,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0444,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0445,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0446,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0447,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0448,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_A2_V_0449,English,Vocabulary,A2,What does 'cheap' mean?,expensive,affordable,broken,large,1,CEFR-based generation,True
+ENG_A2_V_0450,English,Vocabulary,A2,What is the opposite of 'early'?,late,fast,soon,quick,0,CEFR-based generation,True
+ENG_B1_G_0451,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0452,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0453,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0454,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0455,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0456,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0457,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0458,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0459,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0460,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0461,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0462,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0463,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0464,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0465,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0466,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0467,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0468,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0469,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0470,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0471,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0472,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0473,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0474,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0475,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0476,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0477,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0478,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0479,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0480,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0481,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0482,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0483,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0484,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0485,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0486,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0487,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0488,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0489,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0490,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0491,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0492,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0493,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0494,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0495,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0496,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0497,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0498,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0499,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0500,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0501,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0502,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0503,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0504,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0505,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0506,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0507,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0508,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0509,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0510,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0511,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0512,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0513,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0514,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0515,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0516,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0517,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0518,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0519,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0520,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0521,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0522,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0523,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0524,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0525,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0526,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0527,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0528,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0529,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0530,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0531,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0532,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0533,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0534,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0535,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0536,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0537,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0538,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0539,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0540,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0541,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0542,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0543,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0544,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0545,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0546,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0547,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0548,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0549,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0550,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0551,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0552,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0553,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0554,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0555,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0556,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0557,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0558,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0559,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0560,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0561,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0562,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0563,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0564,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0565,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0566,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0567,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0568,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0569,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0570,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0571,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0572,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0573,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0574,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0575,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0576,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0577,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0578,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0579,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0580,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0581,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0582,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0583,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0584,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0585,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0586,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0587,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0588,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0589,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0590,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0591,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0592,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0593,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0594,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0595,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0596,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0597,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0598,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0599,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0600,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0601,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0602,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0603,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0604,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0605,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0606,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0607,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0608,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0609,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0610,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0611,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0612,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0613,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0614,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0615,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0616,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0617,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0618,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0619,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0620,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0621,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0622,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0623,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0624,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0625,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0626,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0627,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_G_0628,English,Grammar,B1,She has lived here ___ 2019.,since,for,during,from,0,CEFR-based generation,True
+ENG_B1_G_0629,English,Grammar,B1,"If it ___ tomorrow, we will stay home.",rains,rained,will rain,raining,0,CEFR-based generation,True
+ENG_B1_G_0630,English,Grammar,B1,He suggested that we ___ earlier.,leave,left,leaving,leaves,0,CEFR-based generation,True
+ENG_B1_V_0631,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0632,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0633,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0634,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0635,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0636,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0637,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0638,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0639,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0640,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0641,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0642,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0643,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0644,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0645,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0646,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0647,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0648,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0649,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0650,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0651,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0652,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0653,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0654,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0655,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0656,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0657,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0658,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0659,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0660,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0661,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0662,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0663,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0664,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0665,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0666,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0667,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0668,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0669,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0670,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0671,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0672,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0673,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0674,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0675,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0676,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0677,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0678,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0679,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0680,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0681,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0682,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0683,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0684,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0685,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0686,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0687,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0688,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0689,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0690,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0691,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0692,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0693,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0694,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0695,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0696,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0697,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0698,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0699,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0700,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0701,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0702,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0703,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0704,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0705,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0706,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0707,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0708,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0709,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0710,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0711,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0712,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0713,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0714,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0715,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0716,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0717,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0718,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0719,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0720,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0721,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0722,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0723,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0724,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0725,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0726,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0727,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0728,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0729,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0730,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0731,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0732,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0733,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0734,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0735,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0736,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0737,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0738,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0739,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0740,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0741,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0742,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0743,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0744,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0745,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0746,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0747,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0748,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B1_V_0749,English,Vocabulary,B1,What does 'postpone' mean?,cancel,delay,finish,improve,1,CEFR-based generation,True
+ENG_B1_V_0750,English,Vocabulary,B1,Choose the closest meaning to 'reliable'.,weak,honest,dependable,careless,2,CEFR-based generation,True
+ENG_B2_G_0751,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0752,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0753,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0754,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0755,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0756,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0757,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0758,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0759,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0760,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0761,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0762,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0763,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0764,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0765,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0766,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0767,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0768,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0769,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0770,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0771,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0772,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0773,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0774,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0775,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0776,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0777,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0778,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0779,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0780,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0781,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0782,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0783,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0784,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0785,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0786,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0787,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0788,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0789,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0790,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0791,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0792,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0793,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0794,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0795,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0796,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0797,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0798,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0799,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0800,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0801,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0802,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0803,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0804,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0805,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0806,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0807,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0808,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0809,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0810,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0811,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0812,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0813,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0814,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0815,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0816,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0817,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0818,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0819,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0820,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0821,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0822,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0823,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0824,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0825,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0826,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0827,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0828,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0829,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0830,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0831,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0832,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0833,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0834,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0835,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0836,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0837,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0838,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0839,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0840,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0841,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0842,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0843,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0844,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0845,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0846,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0847,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0848,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0849,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0850,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0851,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0852,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0853,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0854,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0855,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0856,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0857,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0858,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0859,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0860,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0861,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0862,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0863,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0864,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0865,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0866,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0867,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0868,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0869,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0870,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0871,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0872,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0873,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0874,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0875,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0876,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0877,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0878,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0879,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0880,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0881,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0882,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0883,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0884,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0885,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0886,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0887,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0888,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0889,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0890,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0891,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0892,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0893,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0894,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0895,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0896,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0897,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_G_0898,English,Grammar,B2,"Had I known about the delay, I ___ earlier.",leave,left,would leave,would have left,3,CEFR-based generation,True
+ENG_B2_G_0899,English,Grammar,B2,The proposal was rejected ___ insufficient evidence.,because,due to,because of,owing,2,CEFR-based generation,True
+ENG_B2_G_0900,English,Grammar,B2,She speaks English ___ than most of her colleagues.,more fluently,most fluently,very fluent,fluency,0,CEFR-based generation,True
+ENG_B2_V_0901,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0902,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0903,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0904,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0905,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0906,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0907,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0908,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0909,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0910,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0911,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0912,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0913,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0914,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0915,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0916,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0917,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0918,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0919,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0920,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0921,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0922,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0923,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0924,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0925,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0926,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0927,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0928,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0929,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0930,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0931,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0932,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0933,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0934,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0935,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0936,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0937,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0938,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0939,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0940,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0941,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0942,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0943,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0944,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0945,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0946,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0947,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0948,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0949,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0950,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0951,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0952,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0953,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0954,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0955,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0956,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0957,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0958,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0959,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0960,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0961,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0962,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0963,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0964,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0965,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0966,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0967,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0968,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0969,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0970,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0971,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0972,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0973,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0974,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0975,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0976,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0977,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0978,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0979,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0980,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0981,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0982,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0983,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0984,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0985,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0986,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0987,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0988,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0989,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0990,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0991,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0992,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0993,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0994,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0995,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0996,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0997,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_0998,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True
+ENG_B2_V_0999,English,Vocabulary,B2,What does 'inevitable' mean?,avoidable,certain,unlikely,optional,1,CEFR-based generation,True
+ENG_B2_V_1000,English,Vocabulary,B2,Choose the closest meaning to 'substantial'.,minor,significant,rare,brief,1,CEFR-based generation,True

@@ -1,8 +1,8 @@
 from motor.motor_asyncio import AsyncIOMotorClient
 
 MONGO_URI = (
-    "mongodb+srv://chat_user:IIIIBBBB1234@cluster0.wgtse8g.mongodb.net/"
-    "?retryWrites=true&w=majority&appName=Cluster0"
+    "mongodb+srv://Sarah2002rasheed_db_user:fluentz1234@cluster0.wgtse8g.mongodb.net/"
+    "?authSource=admin&retryWrites=true&w=majority&appName=Cluster0"
 )
 
 DB_NAME = "chat_app"
@@ -14,3 +14,4 @@ mongo_client = AsyncIOMotorClient(
 )
 
 db = mongo_client[DB_NAME]
+

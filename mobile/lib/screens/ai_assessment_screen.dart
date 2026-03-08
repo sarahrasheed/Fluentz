@@ -8,7 +8,8 @@ import '../widgets/auth_feedback.dart';
 import '../widgets/assessment_progress.dart';
 import '../widgets/assessment_option_tile.dart';
 
-import 'MatchingResultsScreen.dart';
+import 'app_shell.dart'; // ✅ NEW
+
 class AiAssessmentScreen extends StatefulWidget {
   const AiAssessmentScreen({
     super.key,
@@ -64,8 +65,7 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
     return "http://10.0.2.2:$_backendPort";
   }
 
-  String _extractDetail(String body,
-      {String fallback = "Something went wrong"}) {
+  String _extractDetail(String body, {String fallback = "Something went wrong"}) {
     try {
       final decoded = jsonDecode(body);
       if (decoded is Map && decoded["detail"] != null) {
@@ -122,8 +122,7 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _loading = false);
-      showAuthError(
-          context, "Cannot reach server. Make sure backend is running.");
+      showAuthError(context, "Cannot reach server. Make sure backend is running.");
     }
   }
 
@@ -133,12 +132,8 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
     _stateToken = (data["state_token"] ?? "").toString();
     _answerKey = (data["answer_key"] ?? "").toString();
 
-    _step = (data["step"] is int)
-        ? data["step"] as int
-        : int.tryParse("${data["step"]}") ?? 1;
-    _total = (data["total"] is int)
-        ? data["total"] as int
-        : int.tryParse("${data["total"]}") ?? _total;
+    _step = (data["step"] is int) ? data["step"] as int : int.tryParse("${data["step"]}") ?? 1;
+    _total = (data["total"] is int) ? data["total"] as int : int.tryParse("${data["total"]}") ?? _total;
 
     _type = (data["type"] ?? "mcq").toString();
     _skill = (data["skill"] ?? "vocab").toString();
@@ -146,17 +141,14 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
     _prompt = (data["prompt"] ?? "").toString();
 
     final opts = data["options"];
-    _options =
-    (opts is List) ? opts.map((e) => e.toString()).toList() : const [];
+    _options = (opts is List) ? opts.map((e) => e.toString()).toList() : const [];
 
     _selectedIndex = null;
 
     _finalCefr = (data["final_cefr"] ?? "").toString();
     _savedLevel = (data["saved_level"] ?? "").toString();
 
-    _score = (data["score"] is int)
-        ? data["score"] as int
-        : int.tryParse("${data["score"]}") ?? _score;
+    _score = (data["score"] is int) ? data["score"] as int : int.tryParse("${data["score"]}") ?? _score;
 
     final s = data["strengths"];
     _strengths = (s is List) ? s.map((e) => e.toString()).toList() : const [];
@@ -209,7 +201,7 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
 
       final data = jsonDecode(res.body) as Map<String, dynamic>;
 
-      // ✅ finished -> show result screen (no navigation yet)
+      // finished -> show result screen
       if (data["done"] == true) {
         setState(() {
           _loading = false;
@@ -218,7 +210,6 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
         return;
       }
 
-      // prev_result
       bool isCorrect = false;
       int? correctIdx;
 
@@ -237,7 +228,7 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
         _pendingNextPayload = data;
       });
 
-      // ✅ correct -> auto move on
+      // correct -> auto move on
       if (isCorrect) {
         await Future.delayed(const Duration(milliseconds: 650));
         if (!mounted) return;
@@ -247,7 +238,6 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
           setState(() => _applyQuestionPayload(next));
         }
       }
-      // ❌ wrong -> wait for Continue
     } catch (_) {
       if (!mounted) return;
       setState(() => _loading = false);
@@ -298,8 +288,7 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
     );
   }
 
-  void _goToMatchingResults() {
-    // optional callback for parent navigation
+  void _goToHome() {
     if (widget.onFinished != null) {
       widget.onFinished!();
       return;
@@ -307,9 +296,7 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (_) => MatchingResultsScreen(
-          userId: widget.userId.toString(), userName: '', // ✅ adjust if your constructor differs
-        ),
+        builder: (_) => AppShell(userId: widget.userId),
       ),
     );
   }
@@ -473,7 +460,7 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
                 text: _options[i],
                 selected: selected,
                 borderColor: tileBorder,
-                fillColor: fill, // ✅ widget must support this param
+                fillColor: fill, // ✅ keep if your widget supports it
                 onTap: (_revealed || _loading)
                     ? null
                     : () => setState(() => _selectedIndex = i),
@@ -489,8 +476,8 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
             onPressed: _loading
                 ? null
                 : (_revealed
-                ? (_lastWasCorrect ? null : _continueNext)
-                : (_selectedIndex == null ? null : _checkAnswer)),
+                    ? (_lastWasCorrect ? null : _continueNext)
+                    : (_selectedIndex == null ? null : _checkAnswer)),
             style: ElevatedButton.styleFrom(
               backgroundColor: FluentzColors.navy,
               foregroundColor: Colors.white,
@@ -573,8 +560,7 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children:
-                  _strengths.map((s) => _chip(_prettySkill(s))).toList(),
+                  children: _strengths.map((s) => _chip(_prettySkill(s))).toList(),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -590,8 +576,7 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children:
-                  _weaknesses.map((w) => _chip(_prettySkill(w))).toList(),
+                  children: _weaknesses.map((w) => _chip(_prettySkill(w))).toList(),
                 ),
               ],
             ],
@@ -602,7 +587,7 @@ class _AiAssessmentScreenState extends State<AiAssessmentScreen> {
           width: double.infinity,
           height: 54,
           child: ElevatedButton(
-            onPressed: _goToMatchingResults,
+            onPressed: _goToHome, // ✅ CHANGED
             style: ElevatedButton.styleFrom(
               backgroundColor: FluentzColors.navy,
               foregroundColor: Colors.white,

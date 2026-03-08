@@ -4,14 +4,22 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+import '../widgets/profile_avatar_button.dart';
 import '../theme/fluentz_colors.dart';
 import '../widgets/background_blobs.dart';
 import '../widgets/auth_feedback.dart';
+import '../services/connection_service.dart';
 import 'user_profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.userId});
+  const HomeScreen({
+    super.key,
+    required this.userId,
+    this.userName,
+  });
+
   final int userId;
+  final String? userName;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -21,18 +29,17 @@ class _HomeScreenState extends State<HomeScreen> {
   static const int _backendPort = 8000;
 
   bool _loading = true;
-  String? _error;
+  List<Map<String, dynamic>> _matches = [];
 
-  // Matches from backend -> normalized for UI
-  List<Map<String, dynamic>> _suggested = [];
+  // ✅ profile fetched from DB
+  bool _profileLoading = true;
+  Map<String, dynamic>? _myProfile;
 
-  // After clicking connect, mark as pending
-  final Set<String> _pending = {};
+  // For button states
+  final Set<String> _pendingIds = <String>{};
+  final Set<String> _connectedIds = <String>{};
 
-  // For now, we use static native/target shown in the header & for connection_request target_language.
-  // Later we will load them from profile.
-  final String _nativeLang = "Arabic";
-  final String _targetLang = "English";
+  late final ConnectionService _connectionService;
 
   String _baseUrl() {
     if (kIsWeb) return "http://127.0.0.1:$_backendPort";
@@ -42,9 +49,12 @@ class _HomeScreenState extends State<HomeScreen> {
   String _extractDetail(String body, {String fallback = "Something went wrong"}) {
     try {
       final decoded = jsonDecode(body);
-      if (decoded is Map && decoded["detail"] != null) return decoded["detail"].toString();
-      if (decoded is Map && decoded["message"] != null) return decoded["message"].toString();
-      if (decoded is Map && decoded["msg"] != null) return decoded["msg"].toString();
+      if (decoded is Map && decoded["detail"] != null) {
+        return decoded["detail"].toString();
+      }
+      if (decoded is Map && decoded["message"] != null) {
+        return decoded["message"].toString();
+      }
     } catch (_) {}
     return fallback;
   }
@@ -52,14 +62,61 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+
+    _connectionService = ConnectionService(
+      userId: widget.userId.toString().trim().toLowerCase(),
+      userName: (widget.userName ?? "").trim(),
+    );
+
+    _connectionService.onConnectionAccepted = (payload) {
+      final otherId = (payload["other_user_id"] ?? "").toString();
+      if (otherId.isEmpty) return;
+
+      if (!mounted) return;
+      setState(() {
+        _connectedIds.add(otherId);
+        _pendingIds.remove(otherId);
+      });
+    };
+
+    // load both
+    _loadProfile();
     _loadMatches();
   }
 
+  @override
+  void dispose() {
+    _connectionService.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadProfile() async {
+    setState(() => _profileLoading = true);
+
+    try {
+      final url = Uri.parse("${_baseUrl()}/profile/${widget.userId}");
+      final res = await http.get(url);
+
+      if (!mounted) return;
+
+      if (res.statusCode != 200) {
+        setState(() => _profileLoading = false);
+        return;
+      }
+
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      setState(() {
+        _myProfile = data;
+        _profileLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _profileLoading = false);
+    }
+  }
+
   Future<void> _loadMatches() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    setState(() => _loading = true);
 
     try {
       final url = Uri.parse("${_baseUrl()}/matching/recommend");
@@ -72,298 +129,375 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) return;
 
       if (res.statusCode != 200) {
-        setState(() {
-          _loading = false;
-          _error = _extractDetail(res.body, fallback: "Failed to load matches");
-        });
+        showAuthError(
+          context,
+          _extractDetail(res.body, fallback: "Failed to load matches"),
+        );
+        setState(() => _loading = false);
         return;
       }
 
       final data = jsonDecode(res.body) as Map<String, dynamic>;
       final list = (data["recommended_matches"] as List?) ?? [];
 
-      // Backend returns:
-      // {id, name, age, interests, score, profile_picture}
-      // We'll normalize to UI fields we use.
-      final normalized = list.whereType<Map>().map((raw) {
-        final m = raw.map((k, v) => MapEntry(k.toString(), v));
+      final me = widget.userId.toString();
 
-        final interests = (m["interests"] is List) ? (m["interests"] as List) : [];
-        final bio = interests.isNotEmpty ? interests.join(", ") : "";
-
-        return <String, dynamic>{
-          "id": (m["id"] ?? "").toString(),
-          "name": (m["name"] ?? "Unknown").toString(),
-          "photo_url": (m["profile_picture"] ?? "").toString(),
-          "bio": bio, // we use shared interests as a temporary bio
-          "fluent_languages": const <String>[], // not provided by backend yet
-          "target_level": "—", // not provided by backend yet
-          "reviews_count": 0, // not provided by backend yet
-          "rating": 0.0, // not provided by backend yet
-          "score": m["score"], // keep if you want later
-        };
+      _matches = list
+          .whereType<Map>()
+          .map((e) => e.map((k, v) => MapEntry(k.toString(), v)))
+          .cast<Map<String, dynamic>>()
+          .where((m) {
+        final id = (m["id"] ?? m["_id"] ?? "").toString();
+        if (id.isEmpty) return false;
+        if (id == me) return false;
+        if (_connectedIds.contains(id)) return false;
+        return true;
       }).toList();
 
-      setState(() {
-        _suggested = normalized;
-        _loading = false;
-      });
+      setState(() => _loading = false);
     } catch (_) {
       if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = "Cannot reach server. Make sure backend is running.";
-      });
+      setState(() => _loading = false);
+      showAuthError(context, "Cannot reach server. Make sure backend is running.");
     }
   }
 
-  Future<void> _sendConnectionRequest(Map<String, dynamic> u) async {
-    final receiverId = (u["id"] ?? "").toString();
-    final receiverName = (u["name"] ?? "Unknown").toString();
+  // Dialog: reasons to connect
+  Future<List<String>?> _pickReasons() async {
+    final options = <String>[
+      "Practice conversation",
+      "Improve grammar together",
+      "Learn vocabulary",
+      "Pronunciation / speaking",
+      "Make new friends",
+    ];
 
-    if (receiverId.isEmpty) return;
+    final selected = <String>{};
 
-    // Immediately show pending in UI (optimistic)
-    setState(() => _pending.add(receiverId));
+    return showDialog<List<String>>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          title: const Text("Why do you want to connect?"),
+          content: StatefulBuilder(
+            builder: (ctx, setStateSB) {
+              return SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: options.map((opt) {
+                    final checked = selected.contains(opt);
+                    return CheckboxListTile(
+                      value: checked,
+                      title: Text(opt),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      onChanged: (v) {
+                        setStateSB(() {
+                          if (v == true) {
+                            selected.add(opt);
+                          } else {
+                            selected.remove(opt);
+                          }
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+              );
+            },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, null),
+              child: const Text("Cancel"),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if (selected.isEmpty) return;
+                Navigator.pop(ctx, selected.toList());
+              },
+              child: const Text("Send"),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
-    try {
-      final url = Uri.parse("${_baseUrl()}/connection_request");
+  String _myLangPairLabel() {
+    final p = _myProfile;
+    if (p == null) return "— ↔ —";
 
-      final payload = {
-        "sender_id": widget.userId.toString(),
-        "receiver_id": receiverId,
-        "target_language": _targetLang.toLowerCase(),
-        "sender_name": "User ${widget.userId}", // temporary until we load real name
-        "receiver_name": receiverName,
-        "reasons": [], // optional
-      };
+    final langs = (p["languages"] is Map) ? (p["languages"] as Map) : {};
+    final nativeList = (langs["native"] as List?) ?? [];
+    final targetList = (langs["target"] as List?) ?? [];
 
-      final res = await http.post(
-        url,
-        headers: const {"Content-Type": "application/json"},
-        body: jsonEncode(payload),
-      );
+    final nativeName = nativeList.isNotEmpty
+        ? (nativeList.first["name"] ?? "Native").toString()
+        : "Native";
 
-      if (!mounted) return;
+    final targetName = targetList.isNotEmpty
+        ? (targetList.first["name"] ?? "Target").toString()
+        : "Target";
 
-      // 201 = sent
-      // 200 can happen if "Already requested"
-      if (res.statusCode == 201 || res.statusCode == 200) {
-        // keep pending
-        return;
-      }
+    return "$nativeName ↔ $targetName";
+  }
 
-      // If failed, revert pending and show error
-      setState(() => _pending.remove(receiverId));
-      showAuthError(context, _extractDetail(res.body, fallback: "Failed to send request"));
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _pending.remove(receiverId));
-      showAuthError(context, "Cannot reach server. Make sure backend is running.");
-    }
+  int _myDailyStreak() {
+    final p = _myProfile;
+    if (p == null) return 0;
+    final v = p["daily_streak"];
+    if (v is int) return v;
+    return int.tryParse("$v") ?? 0;
+  }
+
+  String _myProfilePhotoUrl() {
+    final p = _myProfile;
+    if (p == null) return "";
+    return (p["profile_photo_url"] ?? "").toString().trim();
+  }
+
+void _openMyProfile() {
+Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (_) => UserProfileScreen(
+      userId: widget.userId,
+      initialUser: {
+        "id": widget.userId,
+        "name": widget.userName ?? "",
+      },
+      isMe: true, // ✅ show logout
+    ),
+  ),
+);
+}
+
+void _openUserProfile(Map<String, dynamic> m) {
+final otherId = int.parse((m["id"] ?? m["_id"]).toString());
+
+Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (_) => UserProfileScreen(
+      userId: otherId,
+      initialUser: m,
+      isMe: false, // ✅ hide logout
+    ),
+  ),
+);
+}
+
+  Widget _streakPill() {
+    final streak = _myDailyStreak();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.90),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: FluentzColors.navy.withOpacity(0.10)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.local_fire_department_rounded, size: 18, color: FluentzColors.navy),
+          const SizedBox(width: 6),
+          Text(
+            "$streak",
+            style: const TextStyle(
+              color: FluentzColors.navy,
+              fontWeight: FontWeight.w900,
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            "day",
+            style: TextStyle(
+              color: FluentzColors.navy.withOpacity(0.65),
+              fontWeight: FontWeight.w800,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: FluentzColors.lightYellow,
+
+      // ✅ keep blobs visible behind navbar
+      extendBodyBehindAppBar: true,
+
       appBar: AppBar(
-        backgroundColor: FluentzColors.lightYellow,
+        backgroundColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         foregroundColor: FluentzColors.navy,
+        titleSpacing: 16,
         title: Row(
           children: [
             Image.asset(
               "assets/images/fluentz_logo.png",
-              width: 26,
               height: 26,
-              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => const SizedBox(width: 0, height: 0),
             ),
             const SizedBox(width: 8),
-            const Text("Fluentz", style: TextStyle(fontWeight: FontWeight.w900)),
+            const Text(
+              "Fluentz",
+              style: TextStyle(fontWeight: FontWeight.w900),
+            ),
           ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loading ? null : _loadMatches,
-          ),
-          IconButton(
-            tooltip: "My Profile",
-            icon: const Icon(Icons.person_outline),
-            onPressed: () {
-              // TODO: open current user's profile screen later
-            },
+          if (!_profileLoading) _streakPill(),
+          const SizedBox(width: 10),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: ProfileAvatarButton(
+              imageUrl: _myProfilePhotoUrl().isEmpty ? null : _myProfilePhotoUrl(),
+              onTap: _openMyProfile,
+            ),
           ),
         ],
       ),
+
       body: Stack(
         children: [
           const BackgroundBlobs(),
-          if (_loading)
-            const Center(child: CircularProgressIndicator())
-          else if (_error != null)
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: Text(
-                  _error!,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: FluentzColors.navy.withOpacity(0.75),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            )
-          else
-            ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                const _WelcomeHeader(),
-                const SizedBox(height: 14),
-                const _StatsRow(),
-                const SizedBox(height: 22),
 
-                Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        "Suggested for you",
-                        style: TextStyle(
-                          color: FluentzColors.navy,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 16,
+          SafeArea(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : RefreshIndicator(
+                    onRefresh: () async {
+                      await _loadProfile();
+                      await _loadMatches();
+                    },
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+                      children: [
+                        Text(
+                          widget.userName?.trim().isNotEmpty == true
+                              ? "Welcome back, ${widget.userName!.trim()}"
+                              : "Welcome back",
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: FluentzColors.navy,
+                          ),
                         ),
-                      ),
-                    ),
-                    _LangDirectionChip(
-                      nativeLang: _nativeLang,
-                      targetLang: _targetLang,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
+                        const SizedBox(height: 6),
+                        Text(
+                          "Find someone to practice with today.",
+                          style: TextStyle(
+                            color: FluentzColors.navy.withOpacity(0.65),
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
 
-                if (_suggested.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 30),
-                    child: Text(
-                      "No matches found yet.\n(Usually means no users satisfy the language condition.)",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: FluentzColors.navy.withOpacity(0.75),
-                        fontWeight: FontWeight.w700,
-                      ),
+                        const SizedBox(height: 18),
+
+                        Row(
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                "Suggested for you",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w900,
+                                  color: FluentzColors.navy,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.9),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(color: FluentzColors.navy.withOpacity(0.08)),
+                              ),
+                              child: Text(
+                                _myLangPairLabel(), // ✅ from DB (profile endpoint)
+                                style: TextStyle(
+                                  color: FluentzColors.navy.withOpacity(0.75),
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        if (_matches.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 40),
+                            child: Text(
+                              "No suggestions yet.\nTry again later after more users join.",
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: FluentzColors.navy.withOpacity(0.7),
+                                fontWeight: FontWeight.w700,
+                                height: 1.35,
+                              ),
+                            ),
+                          )
+                        else
+                          ..._matches.map((m) {
+                            final id = (m["id"] ?? m["_id"] ?? "").toString();
+                            final pending = _pendingIds.contains(id);
+                            final connected = _connectedIds.contains(id);
+
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: _SuggestedUserCard(
+                                m: m,
+                                pending: pending,
+                                connected: connected,
+                                onTap: () => _openUserProfile(m),
+                                onConnect: () async {
+                                  if (pending || connected) return;
+
+                                  final reasons = await _pickReasons();
+                                  if (reasons == null) return;
+
+                                  final receiverId = id;
+                                  final receiverName = (m["name"] ?? "Unknown").toString();
+                                  final targetLang = (m["target_language"] ?? "english").toString();
+
+                                  setState(() => _pendingIds.add(receiverId));
+
+                                  try {
+                                    await _connectionService.sendConnectionRequest(
+                                      receiverId: receiverId,
+                                      receiverName: receiverName,
+                                      targetLanguage: targetLang,
+                                      reasons: reasons,
+                                    );
+
+                                    if (!mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text("Request sent ✅")),
+                                    );
+                                  } catch (_) {
+                                    if (!mounted) return;
+                                    setState(() => _pendingIds.remove(receiverId));
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text("Failed to send request")),
+                                    );
+                                  }
+                                },
+                              ),
+                            );
+                          }).toList(),
+                      ],
                     ),
                   ),
-
-                ..._suggested.map((u) {
-                  final id = (u["id"] ?? "").toString();
-                  final isPending = _pending.contains(id);
-
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: SuggestedUserCard(
-                      user: u,
-                      pending: isPending,
-                      onConnect: () => _sendConnectionRequest(u),
-                      onOpenProfile: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => UserProfileScreen(user: u)),
-                        );
-                      },
-                    ),
-                  );
-                }),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _WelcomeHeader extends StatelessWidget {
-  const _WelcomeHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "Welcome back",
-          style: TextStyle(
-            color: FluentzColors.navy.withOpacity(0.9),
-            fontWeight: FontWeight.w900,
-            fontSize: 22,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          "Let’s keep your progress going today.",
-          style: TextStyle(
-            color: FluentzColors.navy.withOpacity(0.65),
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StatsRow extends StatelessWidget {
-  const _StatsRow();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: const [
-        Expanded(child: _StatCard(label: "Streak", value: "0 days")),
-        SizedBox(width: 10),
-        Expanded(child: _StatCard(label: "XP", value: "0")),
-        SizedBox(width: 10),
-        Expanded(child: _StatCard(label: "Level", value: "A1")),
-      ],
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  const _StatCard({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.96),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: FluentzColors.navy.withOpacity(0.10)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: FluentzColors.navy.withOpacity(0.65),
-              fontWeight: FontWeight.w700,
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: const TextStyle(
-              color: FluentzColors.navy,
-              fontWeight: FontWeight.w900,
-              fontSize: 18,
-            ),
           ),
         ],
       ),
@@ -371,71 +505,46 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-class _LangDirectionChip extends StatelessWidget {
-  const _LangDirectionChip({required this.nativeLang, required this.targetLang});
-  final String nativeLang;
-  final String targetLang;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.95),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: FluentzColors.navy.withOpacity(0.10)),
-      ),
-      child: Text(
-        "$nativeLang ⇄ $targetLang",
-        style: TextStyle(
-          color: FluentzColors.navy.withOpacity(0.8),
-          fontWeight: FontWeight.w800,
-          fontSize: 12,
-        ),
-      ),
-    );
-  }
-}
-
-class SuggestedUserCard extends StatelessWidget {
-  const SuggestedUserCard({
-    super.key,
-    required this.user,
+class _SuggestedUserCard extends StatelessWidget {
+  const _SuggestedUserCard({
+    required this.m,
     required this.pending,
+    required this.connected,
+    required this.onTap,
     required this.onConnect,
-    required this.onOpenProfile,
   });
 
-  final Map<String, dynamic> user;
+  final Map<String, dynamic> m;
   final bool pending;
+  final bool connected;
+  final VoidCallback onTap;
   final VoidCallback onConnect;
-  final VoidCallback onOpenProfile;
 
   @override
   Widget build(BuildContext context) {
-    final name = (user["name"] ?? "Unknown").toString();
-    final bio = (user["bio"] ?? "").toString().trim();
+    final name = (m["name"] ?? "Unknown").toString();
+    final bio = (m["bio"] ?? "").toString().trim();
 
-    final rating = (user["rating"] ?? 0.0).toDouble();
-    final reviews = (user["reviews_count"] ?? 0).toString();
-    final targetLevel = (user["target_level"] ?? "—").toString();
+    final photoUrl =
+        (m["photo"] ?? m["photo_url"] ?? m["profile_picture"] ?? m["image"] ?? "")
+            .toString()
+            .trim();
 
-    final fluent = (user["fluent_languages"] is List)
-        ? (user["fluent_languages"] as List).map((e) => e.toString()).toList()
-        : <String>[];
-
-    final photoUrl = (user["photo_url"] ?? "").toString();
-    final hasPhoto = photoUrl.isNotEmpty && photoUrl != "null";
+    final btnText = connected
+        ? "Connected"
+        : pending
+            ? "Pending"
+            : "Connect";
 
     return InkWell(
-      onTap: onOpenProfile,
+      onTap: onTap,
       borderRadius: BorderRadius.circular(22),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.98),
+          color: Colors.white.withOpacity(0.95),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: FluentzColors.navy.withOpacity(0.06)),
+          border: Border.all(color: FluentzColors.navy.withOpacity(0.08)),
           boxShadow: [
             BoxShadow(
               color: FluentzColors.navy.withOpacity(0.05),
@@ -447,99 +556,60 @@ class SuggestedUserCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CircleAvatar(
-              radius: 28,
-              backgroundColor: FluentzColors.navy.withOpacity(0.08),
-              backgroundImage: hasPhoto ? NetworkImage(photoUrl) : null,
-              child: hasPhoto
-                  ? null
-                  : const Icon(Icons.person, color: FluentzColors.navy, size: 28),
-            ),
-            const SizedBox(width: 14),
-
+            _Avatar(photoUrl: photoUrl, fallback: name),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    name,
-                    style: const TextStyle(
-                      color: FluentzColors.navy,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 16,
-                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: FluentzColors.navy,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      ElevatedButton(
+                        onPressed: (pending || connected) ? null : onConnect,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: FluentzColors.navy,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: FluentzColors.navy.withOpacity(0.35),
+                          disabledForegroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        ),
+                        child: Text(btnText, style: const TextStyle(fontWeight: FontWeight.w900)),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 6),
-
-                  if (bio.isNotEmpty)
+                  if (bio.isNotEmpty) ...[
+                    const SizedBox(height: 6),
                     Text(
                       bio,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: FluentzColors.navy.withOpacity(0.75),
+                        color: FluentzColors.navy.withOpacity(0.70),
                         fontWeight: FontWeight.w600,
+                        height: 1.25,
                       ),
                     ),
-
-                  if (bio.isNotEmpty) const SizedBox(height: 10),
-
-                  if (fluent.isNotEmpty)
-                    Text(
-                      "Fluent in: ${fluent.join(", ")}",
-                      style: TextStyle(
-                        color: FluentzColors.navy.withOpacity(0.7),
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                      ),
-                    ),
-
-                  if (fluent.isNotEmpty) const SizedBox(height: 4),
-
-                  Text(
-                    "Target level: $targetLevel",
-                    style: TextStyle(
-                      color: FluentzColors.navy.withOpacity(0.7),
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
-                    ),
-                  ),
+                  ],
                 ],
               ),
-            ),
-
-            const SizedBox(width: 12),
-
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                ElevatedButton(
-                  onPressed: pending ? null : onConnect,
-                  style: ElevatedButton.styleFrom(
-                    elevation: 0,
-                    backgroundColor: pending ? Colors.grey.shade300 : FluentzColors.navy,
-                    foregroundColor: pending ? Colors.grey.shade600 : Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                    minimumSize: const Size(0, 36),
-                  ),
-                  child: Text(
-                    pending ? "Pending" : "Connect",
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _StarRating(rating: rating),
-                const SizedBox(height: 4),
-                Text(
-                  "($reviews reviews)",
-                  style: TextStyle(
-                    color: FluentzColors.navy.withOpacity(0.6),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
             ),
           ],
         ),
@@ -548,27 +618,52 @@ class SuggestedUserCard extends StatelessWidget {
   }
 }
 
-class _StarRating extends StatelessWidget {
-  const _StarRating({required this.rating});
-  final double rating;
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.photoUrl, required this.fallback});
+  final String photoUrl;
+  final String fallback;
 
   @override
   Widget build(BuildContext context) {
-    final r = rating.clamp(0.0, 5.0);
-    final fullStars = r.floor();
-    final hasHalf = (r - fullStars) >= 0.5;
+    final initial =
+        fallback.trim().isEmpty ? "?" : fallback.trim()[0].toUpperCase();
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(5, (index) {
-        if (index < fullStars) {
-          return const Icon(Icons.star, size: 14, color: Color(0xFFFFC107));
-        } else if (index == fullStars && hasHalf) {
-          return const Icon(Icons.star_half, size: 14, color: Color(0xFFFFC107));
-        } else {
-          return const Icon(Icons.star_border, size: 14, color: Color(0xFFFFC107));
-        }
-      }),
+    return Container(
+      width: 52,
+      height: 52,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        color: FluentzColors.navy.withOpacity(0.08),
+        border: Border.all(color: FluentzColors.navy.withOpacity(0.08)),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: photoUrl.isEmpty
+            ? Center(
+                child: Text(
+                  initial,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    color: FluentzColors.navy,
+                    fontSize: 18,
+                  ),
+                ),
+              )
+            : Image.network(
+                photoUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Center(
+                  child: Text(
+                    initial,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      color: FluentzColors.navy,
+                      fontSize: 18,
+                    ),
+                  ),
+                ),
+              ),
+      ),
     );
   }
 }
